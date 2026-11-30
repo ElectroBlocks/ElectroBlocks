@@ -133,7 +133,7 @@ const createBlockConfig = (
     horizontalLayout: false,
     toolboxPosition: "start",
     css: true,
-    media: "https://blockly-demo.appspot.com/static/media/",
+    media: "/",
     rtl: false,
     sounds: true,
     theme,
