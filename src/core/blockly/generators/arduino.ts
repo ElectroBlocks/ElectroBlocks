@@ -131,7 +131,7 @@ Blockly["Arduino"].init = function (workspace) {
   const colourVariables = workspace.getVariablesOfType("Colour");
   for (i = 0; i < colourVariables.length; i += 1) {
     variableCode +=
-      "struct RGB " +
+      "struct DevColor " +
       Blockly["Arduino"].getVariableName(colourVariables[i].getId()) +
       " = {0, 0, 0}; \n\n";
   }

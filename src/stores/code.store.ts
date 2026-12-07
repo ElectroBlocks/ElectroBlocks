@@ -2,7 +2,7 @@ import { writable } from "svelte/store";
 import { Library } from "../core/frames/arduino.frame";
 
 const cCode = `int simple_loop_variable = 0;
-struct RGB {
+struct DevColor {
 	int red;
 	int green;
 	int blue;

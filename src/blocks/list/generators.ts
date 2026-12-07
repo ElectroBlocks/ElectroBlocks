@@ -20,7 +20,7 @@ export const setZeroIndexAdjustFuncPython = () => {
 const initListVariableC = function (block: Block, type: string) {
   setZeroIndexAdjustFunc();
 
-  const preStructBeforeVar = ["RGB"].includes(type) ? "struct " : "";
+  const preStructBeforeVar = ["DevColor"].includes(type) ? "struct " : "";
 
   const size = block.getFieldValue("SIZE");
 
@@ -128,7 +128,7 @@ Blockly["Arduino"]["create_list_boolean_block"] = function (block: Block) {
 };
 
 Blockly["Arduino"]["create_list_colour_block"] = function (block: Block) {
-  return initListVariableC(block, "RGB");
+  return initListVariableC(block, "DevColor");
 };
 
 Blockly["Arduino"]["set_string_list_block"] = setListVariableC;
@@ -148,7 +148,7 @@ Blockly["Python"]["get_boolean_from_list"] = (block: Block) =>
 Blockly["Python"]["get_number_from_list"] = (block: Block) =>
   getListVariablePython(block, "-1");
 Blockly["Python"]["get_colour_from_list"] = (block: Block) =>
-  getListVariablePython(block, "RGB(0,0,0)");
+  getListVariablePython(block, "DevColor(0,0,0)");
 
 Blockly["Python"]["set_string_list_block"] = (block: Block) =>
   setListVariablePython(block, '""');
@@ -157,7 +157,7 @@ Blockly["Python"]["set_boolean_list_block"] = (block: Block) =>
 Blockly["Python"]["set_number_list_block"] = (block: Block) =>
   setListVariablePython(block, "-1");
 Blockly["Python"]["set_colour_list_block"] = (block: Block) =>
-  setListVariablePython(block, "RGB(0,0,0)");
+  setListVariablePython(block, "DevColor(0,0,0)");
 
 Blockly["Python"]["create_list_number_block"] = function (block: Block) {
   Blockly["Python"].functionNames_[

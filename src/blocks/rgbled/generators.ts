@@ -18,10 +18,10 @@ Blockly["Arduino"]["rgb_led_setup"] = function (block: Block) {
   const greenPin2 = block.getFieldValue("PIN_GREEN_2");
   const bluePin2 = block.getFieldValue("PIN_BLUE_2");
 
-  Blockly["Arduino"].libraries_["color_struct"] = `struct RGB {
-    int red;
-    int green;
-    int blue;
+  Blockly["Arduino"].libraries_["color_struct"] = `struct DevColor {
+    double red;
+    double green;
+    double blue;
 };`;
 
   Blockly["Arduino"].setupCode_[
