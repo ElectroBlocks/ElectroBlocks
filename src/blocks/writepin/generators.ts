@@ -1,10 +1,12 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import type { Block } from "blockly";
+import { arduinoGenerator, ArduinoOrder, arduinoSetupCode } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, pythonSetupCode, PythonOrder } from "../../core/blockly/generators/python";
 
-Blockly["Arduino"]["digital_write"] = function (block: Block) {
+arduinoGenerator["digital_write"] = function (block: Block) {
   const pin = block.getFieldValue("PIN");
 
-  Blockly["Arduino"].setupCode_["digital_write_" + pin] =
+  arduinoSetupCode["digital_write_" + pin] =
     "   pinMode(" + pin + ", OUTPUT);  // Configures led pin as an output\n";
 
   const state = block.getFieldValue("STATE") === "ON" ? "HIGH" : "LOW";
@@ -12,10 +14,10 @@ Blockly["Arduino"]["digital_write"] = function (block: Block) {
   return "digitalWrite(" + pin + ", " + state + "); \n";
 };
 
-Blockly["Python"]["digital_write"] = function (block: Block) {
+pythonGenerator["digital_write"] = function (block: Block) {
   const pin = block.getFieldValue("PIN");
   const state = block.getFieldValue("STATE");
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "write_pin_" + pin
   ] = `eb.digital_write_config(${pin})\n`;
 
@@ -23,31 +25,31 @@ Blockly["Python"]["digital_write"] = function (block: Block) {
   return `eb.digital_write(${pin}, ${ledState}) # Turns the led ${state.toLowerCase()}\n`;
 };
 
-Blockly["Arduino"]["analog_write"] = function (block: Block) {
+arduinoGenerator["analog_write"] = function (block: Block) {
   const pin = block.getFieldValue("PIN");
-  Blockly["Arduino"].setupCode_["analog_write_" + pin] =
+  arduinoSetupCode["analog_write_" + pin] =
     "   pinMode(" + pin + ", OUTPUT);  // Configures led pin as an output\n";
 
-  const numberToSend = Blockly["Arduino"].valueToCode(
+  const numberToSend = arduinoGenerator.valueToCode(
     block,
     "WRITE_VALUE",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
   return "analogWrite(" + pin + ", " + numberToSend + "); \n";
 };
 
-Blockly["Python"]["analog_write"] = function (block: Block) {
+pythonGenerator["analog_write"] = function (block: Block) {
   const pin = block.getFieldValue("PIN");
   // Grab the value plugged into the WRITE_VALUE input (0.0–1.0)
   const value =
-    Blockly["Python"].valueToCode(
+    pythonGenerator.valueToCode(
       block,
       "WRITE_VALUE",
-      Blockly["Python"].ORDER_ATOMIC
+      PythonOrder.ATOMIC
     ) || "0";
 
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "write_pin_" + pin
   ] = `eb.analog_write_config(${pin})`;
 

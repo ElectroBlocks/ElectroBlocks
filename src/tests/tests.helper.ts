@@ -10,7 +10,7 @@ import { getAllBlocks } from "../core/blockly/helpers/block.helper";
 import { transformBlock } from "../core/blockly/transformers/block.transformer";
 import { getAllVariables } from "../core/blockly/helpers/variable.helper";
 import { transformVariable } from "../core/blockly/transformers/variables.transformer";
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 
 export const createArduinoAndWorkSpace = (): [WorkspaceSvg, BlockSvg] => {
   const workspace = new Workspace() as WorkspaceSvg;

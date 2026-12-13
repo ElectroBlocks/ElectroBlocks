@@ -1,19 +1,21 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import { selectBoardBlockly } from "../../core/microcontroller/selectBoard";
+import { arduinoFunctions, arduinoGenerator, arduinoLibraries, ArduinoOrder, arduinoSetupCode } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, PythonOrder } from "../../core/blockly/generators/python";
 
-Blockly["Python"]["bluetooth_setup"] = function (block) {
+pythonGenerator["bluetooth_setup"] = function (block) {
   return "# Bluetooth is not supported in Python.";
 };
 
-Blockly["Arduino"]["bluetooth_setup"] = function (block) {
+arduinoGenerator["bluetooth_setup"] = function (block) {
   const rxPin = block.getFieldValue("PIN_RX");
   const txPin = block.getFieldValue("PIN_TX");
-  Blockly["Arduino"].libraries_["SoftwareSerial"] =
+  arduinoLibraries["SoftwareSerial"] =
     "#include <SoftwareSerial.h>\n";
 
-  Blockly["Arduino"].libraries_["define_bluetooth"] =
+  arduinoLibraries["define_bluetooth"] =
     "\nSoftwareSerial blueToothSerial(" + txPin + ", " + rxPin + "); \n\n";
-  Blockly["Arduino"].functionNames_[
+  arduinoFunctions[
     "getBluetoothMessage"
   ] = `String getBluetoothMessage() {
    if (bluetoothMessageDEV.length() > 0) {
@@ -25,7 +27,7 @@ Blockly["Arduino"]["bluetooth_setup"] = function (block) {
    return bluetoothMessageDEV;
 };`;
 
-  Blockly["Arduino"].setupCode_["bluetooth_setup"] =
+  arduinoSetupCode["bluetooth_setup"] =
     "\tblueToothSerial.begin(" +
     selectBoardBlockly().serial_baud_rate +
     "); \n" +
@@ -34,37 +36,37 @@ Blockly["Arduino"]["bluetooth_setup"] = function (block) {
   return "";
 };
 
-Blockly["Arduino"]["bluetooth_get_message"] = function (block) {
-  return ["getBluetoothMessage()", Blockly["Arduino"].ORDER_ATOMIC];
+arduinoGenerator["bluetooth_get_message"] = function (block) {
+  return ["getBluetoothMessage()", ArduinoOrder.ATOMIC];
 };
 
-Blockly["Python"]["bluetooth_get_message"] = function (block) {
-  return ["", Blockly["Python"].ORDER_ATOMIC];
+pythonGenerator["bluetooth_get_message"] = function (block) {
+  return ["", PythonOrder.ATOMIC];
 };
 
-Blockly["Arduino"]["bluetooth_has_message"] = function (block) {
+arduinoGenerator["bluetooth_has_message"] = function (block) {
   // available() returns the number of bytes.  Because 0 will return false
   // we can return 0 as false and greater than 0 as true for the blocks.
   return [
     "getBluetoothMessage().length() > 0",
-    Blockly["Arduino"].ORDER_ATOMIC,
+    ArduinoOrder.ATOMIC,
   ];
 };
 
-Blockly["Python"]["bluetooth_has_message"] = function (block) {
-  return [false, Blockly["Python"].ORDER_ATOMIC];
+pythonGenerator["bluetooth_has_message"] = function (block) {
+  return [false, PythonOrder.ATOMIC];
 };
 
-Blockly["Arduino"]["bluetooth_send_message"] = function (block) {
-  const message = Blockly["Arduino"].valueToCode(
+arduinoGenerator["bluetooth_send_message"] = function (block) {
+  const message = arduinoGenerator.valueToCode(
     block,
     "MESSAGE",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
   return "blueToothSerial.println(" + message + ");\n";
 };
 
-Blockly["Python"]["bluetooth_send_message"] = function (block) {
+pythonGenerator["bluetooth_send_message"] = function (block) {
   return "";
 };

@@ -1,4 +1,6 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
+import { arduinoFunctions, arduinoGenerator, ArduinoOrder } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, pythonDefintions, pythonImports } from "../../core/blockly/generators/python";
 
 
 export function isPureNumber(str) {
@@ -7,31 +9,31 @@ export function isPureNumber(str) {
   return numberPattern.test(str);
 }
 
-Blockly["Arduino"]["time_seconds"] = function (block) {
-  Blockly["Arduino"].functionNames_["secondsArduinoBeenOn"] =
+arduinoGenerator["time_seconds"] = function (block) {
+  arduinoFunctions["secondsArduinoBeenOn"] =
     "double secondsArduinoBeenOn() {\n" +
     "\treturn millis() / 1000.0;\n" +
     "}\n";
 
-  return ["secondsArduinoBeenOn()", Blockly["Arduino"].ORDER_ATOMIC];
+  return ["secondsArduinoBeenOn()", ArduinoOrder.ATOMIC];
 };
 
-Blockly["Python"]["time_seconds"] = function (block) {
-  Blockly["Python"].definitions_["start_time"] =
+pythonGenerator["time_seconds"] = function (block) {
+  pythonDefintions["start_time"] =
     "arduino_start_time = time.time() # Start time of the Arduino program\n";
 
   return [
     "(time.time() - arduino_start_time)",
-    Blockly["Arduino"].ORDER_ATOMIC,
+    ArduinoOrder.ATOMIC,
   ];
 };
 
-Blockly["Arduino"]["delay_block"] = function (block) {
+arduinoGenerator["delay_block"] = function (block) {
   let delay =
-    Blockly["Arduino"].valueToCode(
+    arduinoGenerator.valueToCode(
       block,
       "DELAY",
-      Blockly["Arduino"].ORDER_ATOMIC
+      ArduinoOrder.ATOMIC
     ) || 1;
 
   if (isPureNumber(delay)) {
@@ -41,23 +43,23 @@ Blockly["Arduino"]["delay_block"] = function (block) {
   return `delay(round(${delay} * 1000)); // Wait for the given/defined milliseconds.\n`;
 };
 
-Blockly["Python"]["delay_block"] = function (block) {
-  Blockly["Python"].imports_["delay"] =
+pythonGenerator["delay_block"] = function (block) {
+  pythonImports["delay"] =
     "import time # imports the time library\n";
   let delay =
-    Blockly["Arduino"].valueToCode(
+    arduinoGenerator.valueToCode(
       block,
       "DELAY",
-      Blockly["Arduino"].ORDER_ATOMIC
+      ArduinoOrder.ATOMIC
     ) || 1;
 
   return `time.sleep(${delay}) # Wait for the given/defined seconds.\n`;
 };
 
-Blockly["Arduino"]["time_setup"] = function () {
+arduinoGenerator["time_setup"] = function () {
   return "";
 };
 
-Blockly["Python"]["time_setup"] = function () {
+pythonGenerator["time_setup"] = function () {
   return "";
 };

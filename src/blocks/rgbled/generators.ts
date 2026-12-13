@@ -1,4 +1,4 @@
-import Blockly from 'blockly';
+import * as Blockly from 'blockly';
 import { Block } from "blockly";
 import _ from "lodash";
 import {
@@ -8,8 +8,10 @@ import {
   rgbToColorStructPy
 } from "../../core/blockly/helpers/color.helper";
 import { createColorStructPy } from "../color/generators";
+import { arduinoLibraries, arduinoSetupCode, arduinoFunctions, arduinoGenerator, ArduinoOrder } from '../../core/blockly/generators/arduino';
+import { pythonGenerator, pythonSetupCode, PythonOrder } from '../../core/blockly/generators/python';
 
-Blockly["Arduino"]["rgb_led_setup"] = function (block: Block) {
+arduinoGenerator["rgb_led_setup"] = function (block: Block) {
   const redPin = block.getFieldValue("PIN_RED_1");
   const greenPin = block.getFieldValue("PIN_GREEN_1");
   const bluePin = block.getFieldValue("PIN_BLUE_1");
@@ -18,34 +20,34 @@ Blockly["Arduino"]["rgb_led_setup"] = function (block: Block) {
   const greenPin2 = block.getFieldValue("PIN_GREEN_2");
   const bluePin2 = block.getFieldValue("PIN_BLUE_2");
 
-  Blockly["Arduino"].libraries_["color_struct"] = `struct DevColor {
+  arduinoLibraries["color_struct"] = `struct DevColor {
     double red;
     double green;
     double blue;
 };`;
 
-  Blockly["Arduino"].setupCode_[
+  arduinoSetupCode[
     "led_pin_" + redPin
   ] = `   pinMode(RED_PIN_1, OUTPUT); // Set the red LED pin as an output \n`;
-  Blockly["Arduino"].setupCode_[
+  arduinoSetupCode[
     "led_pin_" + greenPin
   ] = `   pinMode(GREEN_PIN_1, OUTPUT); // Set the green LED pin as an output \n`;
-  Blockly["Arduino"].setupCode_[
+  arduinoSetupCode[
     "led_pin_" + bluePin
   ] = `   pinMode(BLUE_PIN_1, OUTPUT); // Set the blue LED pin as an output\n`;
 
-  Blockly["Arduino"].libraries_["color_pin_blue_1"] =
+  arduinoLibraries["color_pin_blue_1"] =
     "int BLUE_PIN_1 = " + bluePin + "; // Define pin number for the blue LED";
 
-  Blockly["Arduino"].libraries_["color_pin_red_1"] =
+  arduinoLibraries["color_pin_red_1"] =
     "int RED_PIN_1 = " + redPin + "; // Define pin number for the red LED";
 
-  Blockly["Arduino"].libraries_["color_pin_green_1"] =
+  arduinoLibraries["color_pin_green_1"] =
     "int GREEN_PIN_1 = " +
     greenPin +
     "; // Define pin number for the green LED";
 
-  Blockly["Arduino"].functionNames_[
+  arduinoFunctions[
     "_setLedColor"
   ] = `// Set the brightness of each LED based on the RGB color values provided
 void setLedColor(RGB color) {
@@ -55,7 +57,7 @@ void setLedColor(RGB color) {
 }`;
 
   if (block.getFieldValue("NUMBER_OF_COMPONENTS") == "2") {
-    Blockly["Arduino"].functionNames_[
+    arduinoFunctions[
       "_setLedColor"
     ] = `// Set the brightness of each LED based on the RGB color values provided
   void setLedColor(RGB color, int ledNumber) {
@@ -70,52 +72,52 @@ void setLedColor(RGB color) {
     }
   }`;
 
-    Blockly["Arduino"].setupCode_[
+    arduinoSetupCode[
       "led_pin_" + redPin
     ] = `   pinMode(RED_PIN_1, OUTPUT); // Set the 1st red LED pin as an output \n`;
-    Blockly["Arduino"].setupCode_[
+    arduinoSetupCode[
       "led_pin_" + greenPin
     ] = `   pinMode(GREEN_PIN_1, OUTPUT); // Set the 1st green LED pin as an output \n`;
-    Blockly["Arduino"].setupCode_[
+    arduinoSetupCode[
       "led_pin_" + bluePin
     ] = `   pinMode(BLUE_PIN_1, OUTPUT); // Set the 1st blue LED pin as an output\n`;
 
-    Blockly["Arduino"].setupCode_[
+    arduinoSetupCode[
       "led_pin_" + redPin2
     ] = `   pinMode(RED_PIN_2, OUTPUT); // Set the 2nd red LED pin as an output \n`;
-    Blockly["Arduino"].setupCode_[
+    arduinoSetupCode[
       "led_pin_" + greenPin2
     ] = `   pinMode(GREEN_PIN_2, OUTPUT); // Set the 2nd green LED pin as an output \n`;
-    Blockly["Arduino"].setupCode_[
+    arduinoSetupCode[
       "led_pin_" + bluePin2
     ] = `   pinMode(BLUE_PIN_2, OUTPUT); // Set the 2nd LED blue pin as an output\n`;
 
-    Blockly["Arduino"].libraries_["color_pin_blue_1"] =
+    arduinoLibraries["color_pin_blue_1"] =
       "int BLUE_PIN_1 = " +
       bluePin +
       "; // Define pin number for the blue lst LED";
 
-    Blockly["Arduino"].libraries_["color_pin_red_1"] =
+    arduinoLibraries["color_pin_red_1"] =
       "int RED_PIN_1 = " +
       redPin +
       "; // Define pin number for the red lst LED";
 
-    Blockly["Arduino"].libraries_["color_pin_green_1"] =
+    arduinoLibraries["color_pin_green_1"] =
       "int GREEN_PIN_1 = " +
       greenPin +
       "; // Define pin number for the green lst LED";
 
-    Blockly["Arduino"].libraries_["color_pin_blue_2"] =
+    arduinoLibraries["color_pin_blue_2"] =
       "int BLUE_PIN_2 = " +
       bluePin2 +
       "; // Define pin number for the blue 2nd LED";
 
-    Blockly["Arduino"].libraries_["color_pin_red_2"] =
+    arduinoLibraries["color_pin_red_2"] =
       "int RED_PIN_2 = " +
       redPin2 +
       "; // Define pin number for the red 2nd LED";
 
-    Blockly["Arduino"].libraries_["color_pin_green_2"] =
+    arduinoLibraries["color_pin_green_2"] =
       "int GREEN_PIN_2 = " +
       greenPin2 +
       "; // Define pin number for the green 2nd LED";
@@ -124,13 +126,13 @@ void setLedColor(RGB color) {
   return "";
 };
 
-Blockly["Arduino"]["set_color_led"] = function (block: Block) {
+arduinoGenerator["set_color_led"] = function (block: Block) {
   let color =
     block.type == "set_color_led"
-      ? Blockly["Arduino"].valueToCode(
+      ? arduinoGenerator.valueToCode(
           block,
           "COLOR",
-          Blockly["Arduino"].ORDER_ATOMIC
+          ArduinoOrder.ATOMIC
         )
       : rgbToColorStruct(hexToRgb(block.getFieldValue("COLOR")));
 
@@ -138,7 +140,7 @@ Blockly["Arduino"]["set_color_led"] = function (block: Block) {
     color = "{ 0, 0, 0 }";
   }
 
-  if (Blockly["Arduino"].libraries_["color_pin_green_2"] !== undefined) {
+  if (arduinoLibraries["color_pin_green_2"] !== undefined) {
     const ledNumber = +block.getFieldValue("WHICH_COMPONENT");
     return `setLedColor(${color}, ${ledNumber}); // Sets the ${
       ledNumber == 1 ? "1st" : "2nd"
@@ -148,25 +150,25 @@ Blockly["Arduino"]["set_color_led"] = function (block: Block) {
   return `setLedColor(${color}); // Set the RGB LED colour. \n`;
 };
 
-Blockly["Python"]["rgb_led_setup"] = function (block: Block) {
+pythonGenerator["rgb_led_setup"] = function (block: Block) {
   const redPin = block.getFieldValue("PIN_RED_1");
   const greenPin = block.getFieldValue("PIN_GREEN_1");
   const bluePin = block.getFieldValue("PIN_BLUE_1");
 
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "rgb_setup"
   ] = `eb.config_rgbled(${redPin}, ${greenPin}, ${bluePin}) # Configures the RGB LED pins\n`;
   return "";
 };
 
-Blockly["Python"]["set_color_led"] = function (block: Block) {
+pythonGenerator["set_color_led"] = function (block: Block) {
   createColorStructPy();
   let color =
     block.type == "set_color_led"
-      ? Blockly["Python"].valueToCode(
+      ? pythonGenerator.valueToCode(
           block,
           "COLOR",
-          Blockly["Python"].ORDER_ATOMIC
+          PythonOrder.ATOMIC
         )
       : rgbToColorStructPy(hexToRgb(block.getFieldValue("COLOR")));
 
@@ -178,8 +180,8 @@ Blockly["Python"]["set_color_led"] = function (block: Block) {
 eb.set_color_rgbled(dev_color.red, dev_color.green, dev_color.blue) # Set the RGB LED color on the Arduino.\n`;
 };
 
-Blockly["Arduino"]["set_simple_color_led"] =
-  Blockly["Arduino"]["set_color_led"];
+arduinoGenerator["set_simple_color_led"] =
+  arduinoGenerator["set_color_led"];
 
-Blockly["Python"]["set_simple_color_led"] =
-  Blockly["Python"]["set_color_led"];
+pythonGenerator["set_simple_color_led"] =
+  pythonGenerator["set_color_led"];

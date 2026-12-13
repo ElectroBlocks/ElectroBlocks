@@ -1,4 +1,4 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 
 Blockly.FieldVariable.prototype.initModel = function () {
   if (this.variable) {

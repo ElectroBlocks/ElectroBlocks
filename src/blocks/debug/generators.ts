@@ -1,32 +1,34 @@
 import { VARIABLE_TYPES } from "../../core/blockly/constants/variables";
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import { stepSerialBegin } from "../message/generators";
+import { arduinoFunctions, arduinoGenerator, arduinoSetupCode } from "../../core/blockly/generators/arduino";
+import { pythonGenerator } from "../../core/blockly/generators/python";
 
-Blockly["Python"]["debug_block"] = function (block) {
+pythonGenerator["debug_block"] = function (block) {
   return "";
 };
 
 
-Blockly["Arduino"]["debug_block"] = function (block) {
+arduinoGenerator["debug_block"] = function (block) {
   stepSerialBegin();
 
-  Blockly["Arduino"].setupCode_["debug_clean_pipes"] =
+  arduinoSetupCode["debug_clean_pipes"] =
     "\tdelay(200); // to prevent noise after uploading code \n";
 
-  Blockly["Arduino"].setupCode_[
+  arduinoSetupCode[
     "debug_wait_til_ok"
   ] = `while(Serial.readStringUntil('|').indexOf("START_DEBUG") == -1) {
       Serial.println("C_D_B_C_D_B_C_D_B_C_D_B_C_D_B_");
       delay(100);
   }\n\n`;
 
-  Blockly["Arduino"].functionNames_["double_to_string_debug"] =
+  arduinoFunctions["double_to_string_debug"] =
     createDoubleToStringCFunc();
 
-  Blockly["Arduino"].functionNames_["color_struct_string"] = colorFunction();
+  arduinoFunctions["color_struct_string"] = colorFunction();
 
   for (let i = 0; i < VARIABLE_TYPES.length; i += 1) {
-    Blockly["Arduino"].functionNames_[
+    arduinoFunctions[
       "print_array_" + VARIABLE_TYPES[i].replace(" ", "")
     ] = createPrintArrayFuncInC(VARIABLE_TYPES[i].replace(" ", "")) + "\n\n";
   }
@@ -54,7 +56,7 @@ Blockly["Arduino"]["debug_block"] = function (block) {
 
   debugFunction += "}\n";
 
-  Blockly["Arduino"].functionNames_["debug_function"] = debugFunction;
+  arduinoFunctions["debug_function"] = debugFunction;
 
   return 'debug("' + block.id + '"); \n';
 };
@@ -62,32 +64,32 @@ Blockly["Arduino"]["debug_block"] = function (block) {
 export function createDebugVariable() {
   let debugString = "";
 
-  const allVariables = Blockly.getMainWorkspace().getAllVariables();
+  const allVariables = Blockly.getMainWorkspace().getVariableMap().getAllVariables();
 
   for (let i = 0; i < allVariables.length; i += 1) {
     // TODO FIGURE OUT ACTUAL VARIABLE NAME
-    const actualVariableName = Blockly["Arduino"].variableDB_.getName(
+    const actualVariableName = arduinoGenerator.variableDB_.getName(
       allVariables[i].getId()
     );
-    if (VARIABLE_TYPES.indexOf(allVariables[i].type) > -1) {
+    if (VARIABLE_TYPES.indexOf(allVariables[i].getType()) > -1) {
       debugString +=
         '\t\tSerial.println("**(|)' +
         actualVariableName +
         "_|_" +
-        allVariables[i].type +
+        allVariables[i].getType() +
         '_|_" +';
 
-      if (allVariables[i].type === "Number") {
+      if (allVariables[i].getType() === "Number") {
         debugString += "double2string(" + actualVariableName + ", 5));\n";
         continue;
       }
 
-      if (allVariables[i].type === "Colour") {
+      if (allVariables[i].getType() === "Colour") {
         debugString += "colorToString(" + actualVariableName + "));\n";
         continue;
       }
 
-      if (allVariables[i].type === "Boolean") {
+      if (allVariables[i].getType() === "Boolean") {
         debugString +=
           (actualVariableName ? 'String("true")' : 'String("false")') + ");\n";
         continue;
@@ -97,7 +99,7 @@ export function createDebugVariable() {
       continue;
     }
 
-    let functionTypeName = allVariables[i].type.replace("List ", "");
+    let functionTypeName = allVariables[i].getType().replace("List ", "");
 
     if (functionTypeName === "Colour") {
       functionTypeName = "RGB";
@@ -109,9 +111,9 @@ export function createDebugVariable() {
 
     debugString +=
       '\t\tSerial.println("**(|)' +
-      allVariables[i].name +
+      allVariables[i].getName() +
       "_|_" +
-      allVariables[i].type +
+      allVariables[i].getType() +
       '_|_" +' +
       "printArray" +
       functionTypeName +

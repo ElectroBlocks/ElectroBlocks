@@ -1,27 +1,29 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import { Block } from "blockly";
 import { stepSerialBegin } from "../message/generators";
+import { arduinoFunctions, arduinoGenerator, arduinoLibraries, ArduinoOrder, arduinoSetupCode } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, PythonOrder, pythonSetupCode } from "../../core/blockly/generators/python";
 
-Blockly["Python"]["thermistor_setup"] = function (block: Block) {
+pythonGenerator["thermistor_setup"] = function (block: Block) {
   const pin = block.getFieldValue("PIN");
 
-  Blockly["Arduino"].setupCode_[
+  arduinoSetupCode[
     "thermistor_setup_" + pin
   ] = `eb.config_thermistor("${pin}")
 `;
   return "";
 };
 
-Blockly["Arduino"]["thermistor_setup"] = function (block: Block) {
+arduinoGenerator["thermistor_setup"] = function (block: Block) {
   const pin = block.getFieldValue("PIN");
 
-  Blockly["Arduino"].libraries_["include_motor_library"] = `
+  arduinoLibraries["include_motor_library"] = `
 #define THERMISTOR_PIN  ${pin} // Define analog pin for the thermistor
 #define BETA            3950 // The beta value of the thermistor
 #define RESISTANCE      10000 // The value of the pull-down resistor (in ohms)`;
   stepSerialBegin();
 
-  Blockly["Arduino"].functionNames_[
+  arduinoFunctions[
     "readThermistor"
   ] = `float readThermistor(String returnUnit) {
   // Read the thermistor value from the analog pin
@@ -48,29 +50,29 @@ Blockly["Arduino"]["thermistor_setup"] = function (block: Block) {
   return returnUnit == "C" ? tempC : tempF; // Return the temperature based on the unit.
 }`;
 
-  Blockly["Arduino"].setupCode_[
+  arduinoSetupCode[
     "thermistor_setup_" + pin
   ] = `   pinMode(${pin}, INPUT); // Configures the thermistor pin as an input \n`;
   return "";
 };
 
-Blockly["Arduino"]["thermistor_read"] = function (block: Block) {
+arduinoGenerator["thermistor_read"] = function (block: Block) {
   var unit = block.getFieldValue("UNIT");
-  return [`readThermistor("${unit}")`, Blockly["Arduino"].ORDER_ATOMIC];
+  return [`readThermistor("${unit}")`, ArduinoOrder.ATOMIC];
 };
 
-Blockly["Python"]["thermistor_read"] = function (block: Block) {
+pythonGenerator["thermistor_read"] = function (block: Block) {
   var unit = block.getFieldValue("UNIT");
   if (unit == "C") {
-    return [`eb.thermistor_celsius()`, Blockly["Python"].ORDER_ATOMIC];
+    return [`eb.thermistor_celsius()`, PythonOrder.ATOMIC];
   }
 
-  return [`eb.thermistor_fahrenheit()`, Blockly["Python"].ORDER_ATOMIC];
+  return [`eb.thermistor_fahrenheit()`, PythonOrder.ATOMIC];
 };
 
-Blockly["Python"]["thermistor_setup"] = function (block) {
+pythonGenerator["thermistor_setup"] = function (block) {
   const pin = block.getFieldValue("PIN");
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "thermistor_setup"
   ] = `eb.config_thermistor('${pin}') # Set's up the thermistor.\n`;
 

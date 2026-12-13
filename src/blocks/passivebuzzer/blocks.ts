@@ -1,4 +1,4 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import { COLOR_THEME } from "../../core/blockly/constants/colors";
 
 import { selectBoardBlockly } from "../../core/microcontroller/selectBoard";
@@ -93,7 +93,7 @@ Blockly.Blocks["passive_buzzer_tone"] = {
       );
     this.appendValueInput("TONE")
       .setCheck("Number")
-      .setAlign(Blockly.ALIGN_RIGHT)
+      .setAlign(Blockly.inputs.Align.RIGHT)
       .appendField(" Tone");
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);

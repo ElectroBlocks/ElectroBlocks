@@ -1,4 +1,4 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import { COLOR_THEME } from "../../core/blockly/constants/colors";
 import ColorWheelField from "blockly-field-color-wheel";
 

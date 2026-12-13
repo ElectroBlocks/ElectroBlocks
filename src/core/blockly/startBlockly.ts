@@ -1,4 +1,4 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import "./menus";
 import "./blocks";
 import "./overrides/index";

@@ -1,19 +1,22 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import type { Block } from "blockly";
+import { arduinoGenerator, arduinoLibraries, ArduinoOrder } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, PythonOrder } from "../../core/blockly/generators/python";
+import * as _ from "lodash";
 
-Blockly["Arduino"]["controls_repeat_ext"] = function (block: Block) {
+arduinoGenerator["controls_repeat_ext"] = function (block: Block) {
   // Repeat n times.
-  Blockly["Arduino"].libraries_["controls_repeat_ext"] =
+  arduinoLibraries["controls_repeat_ext"] =
     "int simple_loop_variable = 0;";
   const repeats =
-    Blockly["Arduino"].valueToCode(
+    arduinoGenerator.valueToCode(
       block,
       "TIMES",
-      Blockly["Arduino"].ORDER_ASSIGNMENT
+      ArduinoOrder.ASSIGNMENT
     ) || "0";
 
-  let branch = Blockly["Arduino"].statementToCode(block, "DO");
-  branch = Blockly["Arduino"].addLoopTrap(branch, block.id);
+  let branch = arduinoGenerator.statementToCode(block, "DO");
+  branch = arduinoGenerator.addLoopTrap(branch, block);
   let code = "";
   const loopVar = "simple_loop_variable";
   code +=
@@ -32,50 +35,50 @@ Blockly["Arduino"]["controls_repeat_ext"] = function (block: Block) {
   return code;
 };
 
-Blockly["Python"]["controls_repeat_ext"] = function (block: Block) {
+pythonGenerator["controls_repeat_ext"] = function (block: Block) {
   const repeats =
-    Blockly["Python"].valueToCode(
+    pythonGenerator.valueToCode(
       block,
       "TIMES",
-      Blockly["Python"].ORDER_NONE
+      PythonOrder.NONE
   ) || "0";
 
-  let branch = Blockly["Python"].statementToCode(block, "DO");
-  const loopVar = Blockly["Python"].variableDB_.getDistinctName(
-    "i", Blockly.Variables.NAME_TYPE
+  let branch = pythonGenerator.statementToCode(block, "DO");
+  const loopVar = pythonGenerator.nameDB_.getDistinctName(
+    "i", "VARIABLE"
   );
 
-  return `for ${loopVar} in range(1, ${repeats} + 1):\n${Blockly["Python"].addLoopTrap(branch, block.id)}`;
+  return `for ${loopVar} in range(1, ${repeats} + 1):\n${pythonGenerator.addLoopTrap(branch, block)}`;
 };
 
 
-Blockly["Arduino"]["controls_for"] = function (block: Block) {
-  const loopIndexVariable = Blockly.getMainWorkspace().getVariableById(
+arduinoGenerator["controls_for"] = function (block: Block) {
+  const loopIndexVariable = Blockly.getMainWorkspace().getVariableMap().getVariableById(
     block.getFieldValue("VAR")
-  ).name;
+  ).getName();
 
-  const branch = Blockly["Arduino"].statementToCode(block, "DO");
-  const startNumberStr = Blockly["Arduino"].valueToCode(
+  const branch = arduinoGenerator.statementToCode(block, "DO");
+  let startNumberStr = arduinoGenerator.valueToCode(
     block,
     "FROM",
-    Blockly["Arduino"].ORDER_ASSIGNMENT
+    ArduinoOrder.ASSIGNMENT
   );
-  const startNumber = isNaN(startNumberStr)
+  const startNumber = !_.isNumber(startNumberStr)
     ? startNumberStr
     : parseInt(startNumberStr || 0) || 0;
 
-  var toNumberStr = Blockly["Arduino"].valueToCode(
+  let toNumberStr = arduinoGenerator.valueToCode(
     block,
     "TO",
-    Blockly["Arduino"].ORDER_ASSIGNMENT
+    ArduinoOrder.ASSIGNMENT
   );
-  const toNumber = isNaN(toNumberStr)
+  const toNumber = !_.isNumber(toNumberStr)
     ? toNumberStr
     : parseInt(toNumberStr || "0") || 0;
 
   let byNumber = Math.abs(parseInt(block.getFieldValue("BY")));
 
-  if (!isNaN(toNumberStr) && !isNaN(startNumberStr)) {
+  if (!_.isNumber(toNumberStr) && !_.isNumber(startNumberStr)) {
     byNumber = byNumber === 0 ? 1 : byNumber;
     const addingSub = startNumber < toNumber ? "+" : "-";
     const sign = startNumber < toNumber ? "<=" : ">=";
@@ -85,7 +88,7 @@ ${branch}
 }
 `;
   }
-  Blockly["Arduino"].libraries_[
+  arduinoLibraries[
     "controls_for_dev_var"
   ] = `bool dev_forloopdirection = false;`;
 
@@ -100,19 +103,19 @@ ${branch}
 };
 
 // Some AI help for this :(
-Blockly["Python"]["controls_for"] = function (block) {
-  const variableName = Blockly["Python"].nameDB_.getName(
+pythonGenerator["controls_for"] = function (block) {
+  const variableName = pythonGenerator.nameDB_.getName(
     block.getFieldValue("VAR"),
     Blockly.Names.NameType.VARIABLE
   );
 
-  const startRaw = Blockly["Python"].valueToCode(block, "FROM", Blockly["Python"].ORDER_NONE) || "0";
-  const endRaw = Blockly["Python"].valueToCode(block, "TO", Blockly["Python"].ORDER_NONE) || "0";
+  const startRaw = pythonGenerator.valueToCode(block, "FROM", PythonOrder.NONE) || "0";
+  const endRaw = pythonGenerator.valueToCode(block, "TO", PythonOrder.NONE) || "0";
   const stepRaw = block.getFieldValue("BY") || "1";
 
-  let start = startRaw;
-  let end = endRaw;
-  let step = stepRaw;
+  let start : string|number = startRaw;
+  let end : string|number = endRaw;
+  let step : string|number = stepRaw;
 
   const isNumeric = (v) => /^-?\d+(\.\d+)?$/.test(v);
 
@@ -135,42 +138,42 @@ Blockly["Python"]["controls_for"] = function (block) {
     step = `(${step}) if ${start} <= ${endRaw} else -(${step})`;
   }
 
-  let branch = Blockly["Python"].statementToCode(block, "DO");
-  branch = Blockly["Python"].addLoopTrap(branch, block.id);
+  let branch = pythonGenerator.statementToCode(block, "DO");
+  branch = pythonGenerator.addLoopTrap(branch, block.id);
 
   const code = `for ${variableName} in range(${start}, ${end}, ${step}):\n${branch}`;
   return code;
 };
 
 
-Blockly["Arduino"]["controls_whileUntil"] = function (block: Block) {
+arduinoGenerator["controls_whileUntil"] = function (block: Block) {
   // Do while/until loop.
   const until = block.getFieldValue("MODE") === "UNTIL";
   let argument0 =
-    Blockly["Arduino"].valueToCode(
+    arduinoGenerator.valueToCode(
       block,
       "BOOL",
-      Blockly["Arduino"].ORDER_LOGICAL_AND
+      PythonOrder.LOGICAL_AND
     ) || "false";
-  let branch = Blockly["Arduino"].statementToCode(block, "DO");
-  branch = Blockly["Arduino"].addLoopTrap(branch, block.id);
+  let branch = arduinoGenerator.statementToCode(block, "DO");
+  branch = arduinoGenerator.addLoopTrap(branch, block);
   if (until) {
     argument0 = "!" + argument0;
   }
   return "\twhile (" + argument0 + ") {\n" + branch + "\t}\n";
 };
 
-Blockly["Python"]["controls_whileUntil"] = function (block: Block) {
+pythonGenerator["controls_whileUntil"] = function (block: Block) {
  const mode = block.getFieldValue("MODE");
  let condition =
-  Blockly["Python"].valueToCode(
+  pythonGenerator.valueToCode(
     block,
     "BOOL",
-    Blockly["Python"].ORDER_LOGICAL_NOT
+    PythonOrder.LOGICAL_NOT
   ) || "False";
 
-  let branch = Blockly["Python"].statementToCode(block, "DO");
-  branch = Blockly["Python"].addLoopTrap(branch, block.id);
+  let branch = pythonGenerator.statementToCode(block, "DO");
+  branch = pythonGenerator.addLoopTrap(branch, block);
 
   if (mode === "UNTIL") {
     condition = `not (${condition})`;
@@ -179,7 +182,7 @@ Blockly["Python"]["controls_whileUntil"] = function (block: Block) {
   return `while ${condition}:\n${branch}`; 
 };
 
-Blockly["Arduino"]["controls_flow_statements"] = function (block: Block) {
+arduinoGenerator["controls_flow_statements"] = function (block: Block) {
   // Flow statements: continue, break.
   switch (block.getFieldValue("FLOW")) {
     case "BREAK":
@@ -190,7 +193,7 @@ Blockly["Arduino"]["controls_flow_statements"] = function (block: Block) {
   throw Error("Unknown flow statement.");
 };
 
-Blockly["Python"]["controls_flow_statements"] = function (block: Block) {
+pythonGenerator["controls_flow_statements"] = function (block: Block) {
   const flow = block.getFieldValue("FLOW");
   switch (flow) {
     case "BREAK":

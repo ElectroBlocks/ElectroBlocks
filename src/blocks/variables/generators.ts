@@ -1,12 +1,14 @@
 import Blockly, { CodeGenerator } from "blockly";
+import { arduinoGenerator, ArduinoOrder } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, PythonOrder } from "../../core/blockly/generators/python";
 
 const setVariableFunction = function (defaultValue) {
   return function (block, generator: CodeGenerator) {
     const variableName = generator.getVariableName(block.getFieldValue("VAR"));
-    const variableValue = Blockly["Arduino"].valueToCode(
+    const variableValue = arduinoGenerator.valueToCode(
       block,
       "VALUE",
-      Blockly["Arduino"].ORDER_ATOMIC
+      ArduinoOrder.ATOMIC
     );
 
     return variableName + " = " + (variableValue || defaultValue) + ";\n";
@@ -16,29 +18,29 @@ const setVariableFunction = function (defaultValue) {
 const getVariableFunction = function (block, generator: CodeGenerator) {
   const variableName = generator.getVariableName(block.getFieldValue("VAR"));
 
-  return [variableName, Blockly["Arduino"].ORDER_ATOMIC];
+  return [variableName, ArduinoOrder.ATOMIC];
 };
 
-Blockly["Arduino"]["variables_set_number"] = setVariableFunction(10);
-Blockly["Arduino"]["variables_set_boolean"] = setVariableFunction("true");
-Blockly["Arduino"]["variables_set_string"] = setVariableFunction('" "');
-Blockly["Arduino"]["variables_set_colour"] =
+arduinoGenerator["variables_set_number"] = setVariableFunction(10);
+arduinoGenerator["variables_set_boolean"] = setVariableFunction("true");
+arduinoGenerator["variables_set_string"] = setVariableFunction('" "');
+arduinoGenerator["variables_set_colour"] =
   setVariableFunction(`{ 22,  0,  22}`);
 
-Blockly["Arduino"]["variables_get_number"] = getVariableFunction;
-Blockly["Arduino"]["variables_get_boolean"] = getVariableFunction;
-Blockly["Arduino"]["variables_get_string"] = getVariableFunction;
-Blockly["Arduino"]["variables_get_colour"] = getVariableFunction;
+arduinoGenerator["variables_get_number"] = getVariableFunction;
+arduinoGenerator["variables_get_boolean"] = getVariableFunction;
+arduinoGenerator["variables_get_string"] = getVariableFunction;
+arduinoGenerator["variables_get_colour"] = getVariableFunction;
 
 
 
 const setVariableFunctionPy = function (defaultValue) {
   return function (block, generator: CodeGenerator){
     const variableName = generator.getVariableName(block.getFieldValue("VAR"));
-    const variableValue = Blockly["Python"].valueToCode(
+    const variableValue = pythonGenerator.valueToCode(
       block,
       "VALUE",
-      Blockly["Python"].ORDER_ATOMIC
+      PythonOrder.ATOMIC
     );
 
     return variableName + " = " + (variableValue || defaultValue) + "\n";
@@ -49,18 +51,18 @@ const setVariableFunctionPy = function (defaultValue) {
 const getVariableFunctionPy = function (block, generator: CodeGenerator) {
   const variableName = generator.getVariableName(block.getFieldValue("VAR"));
   
-  return [variableName, Blockly["Python"].ORDER_ATOMIC];
+  return [variableName, PythonOrder.ATOMIC];
 };
 
-Blockly["Python"]["variables_set_number"] = setVariableFunctionPy(10);
-Blockly["Python"]["variables_set_boolean"] = setVariableFunctionPy("True");
-Blockly["Python"]["variables_set_string"] = setVariableFunctionPy("''");
-Blockly["Python"]["variables_set_colour"] =
+pythonGenerator["variables_set_number"] = setVariableFunctionPy(10);
+pythonGenerator["variables_set_boolean"] = setVariableFunctionPy("True");
+pythonGenerator["variables_set_string"] = setVariableFunctionPy("''");
+pythonGenerator["variables_set_colour"] =
   setVariableFunctionPy("(22,  0,  22)");
 
-Blockly["Python"]["variables_get_number"] = getVariableFunctionPy;
-Blockly["Python"]["variables_get_boolean"] = getVariableFunctionPy;
-Blockly["Python"]["variables_get_string"] = getVariableFunctionPy;
-Blockly["Python"]["variables_get_colour"] = getVariableFunctionPy;
+pythonGenerator["variables_get_number"] = getVariableFunctionPy;
+pythonGenerator["variables_get_boolean"] = getVariableFunctionPy;
+pythonGenerator["variables_get_string"] = getVariableFunctionPy;
+pythonGenerator["variables_get_colour"] = getVariableFunctionPy;
 
 

@@ -1,14 +1,16 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import { selectBoardBlockly } from "../../core/microcontroller/selectBoard";
+import { arduinoSetupCode, arduinoFunctions, arduinoGenerator } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, pythonSetupCode, pythonImports, PythonOrder } from "../../core/blockly/generators/python";
 
 export function stepSerialBegin() {
-  Blockly["Arduino"].setupCode_["serial_begin"] =
+  arduinoSetupCode["serial_begin"] =
     "   Serial.begin(" +
     selectBoardBlockly().serial_baud_rate +
     "); \n" +
     "   Serial.setTimeout(100);\n";
   
-    Blockly["Arduino"].functionNames_["setSerialMessage"] =
+    arduinoFunctions["setSerialMessage"] =
       `void setSerialMessage() {
   if (Serial.available() > 0) {
       serialMessageDEV = Serial.readStringUntil('|');
@@ -17,54 +19,54 @@ export function stepSerialBegin() {
 }
   `;
 }
-Blockly["Python"]["message_setup"] = () => "";
-Blockly["Arduino"]["message_setup"] = function () {
+pythonGenerator["message_setup"] = () => "";
+arduinoGenerator["message_setup"] = function () {
   stepSerialBegin();
 
   return "";
 };
 
-Blockly["Python"]["arduino_get_message"] = function (block) {
-  Blockly["Python"].setupCode_["print_warning"] =
+pythonGenerator["arduino_get_message"] = function (block) {
+  pythonSetupCode["print_warning"] =
     'print("ℹ️ Input and message receiving are not available in Python mode yet.")\n';
   return [
     "'⚠️ Receiving messages isn’t supported in Python mode yet.'",
-    Blockly["Python"].ORDER_ATOMIC,
+    PythonOrder.ATOMIC,
   ];
 };
 
-Blockly["Arduino"]["arduino_get_message"] = function (block) {
-  Blockly["Arduino"].information_["message_recieve_block"] = true;
-  return ["serialMessageDEV", Blockly["Arduino"].ORDER_ATOMIC];
+arduinoGenerator["arduino_get_message"] = function (block) {
+  arduinoGenerator.information_["message_recieve_block"] = true;
+  return ["serialMessageDEV", ArduinoOrder.ATOMIC];
 };
 
-Blockly["Python"]["arduino_receive_message"] = () => {
-  Blockly["Python"].imports_["print_warning"] = ``;
-  Blockly["Python"].setupCode_["print_warning"] =
+pythonGenerator["arduino_receive_message"] = () => {
+  pythonImports["print_warning"] = ``;
+  pythonSetupCode["print_warning"] =
     'print("ℹ️ Input and message receiving are not available in Python mode yet.")\n';
 
-  return ["False", Blockly["Python"].ORDER_ATOMIC];
+  return ["False", PythonOrder.ATOMIC,];
 };
 
-Blockly["Arduino"]["arduino_receive_message"] = function (block) {
-  Blockly["Arduino"].information_["message_recieve_block"] = true;
-  return ["(serialMessageDEV.length() > 0)", Blockly["Arduino"].ORDER_ATOMIC];
+arduinoGenerator["arduino_receive_message"] = function (block) {
+  arduinoGenerator.information_["message_recieve_block"] = true;
+  return ["(serialMessageDEV.length() > 0)", ArduinoOrder.ATOMIC];
 };
-Blockly["Python"]["arduino_send_message"] = function (block) {
-  const message = Blockly["Python"].valueToCode(
+pythonGenerator["arduino_send_message"] = function (block) {
+  const message = pythonGenerator.valueToCode(
     block,
     "MESSAGE",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC,
   );
 
   return `print(${message})\n`;
 };
 
-Blockly["Arduino"]["arduino_send_message"] = function (block) {
-  const message = Blockly["Arduino"].valueToCode(
+arduinoGenerator["arduino_send_message"] = function (block) {
+  const message = arduinoGenerator.valueToCode(
     block,
     "MESSAGE",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
   return (

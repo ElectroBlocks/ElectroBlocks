@@ -1,30 +1,33 @@
-import Blockly, { CodeGenerator } from "blockly";
+import { CodeGenerator } from "blockly";
 import { numberToCode } from "../../core/blockly/helpers/number-code.helper";
 import { isPureNumber } from "../time/generators";
+import { arduinoGenerator, arduinoLibraries, ArduinoOrder, arduinoSetupCode } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, pythonSetupCode, pythonImports, PythonOrder } from "../../core/blockly/generators/python";
+import { getWorkspace } from "../../core/blockly/helpers/workspace.helper";
 
-Blockly["Python"]["lcd_setup"] = function (block) {
+pythonGenerator["lcd_setup"] = function (block) {
   const size = block.getFieldValue("SIZE");
   const memoryType = block.getFieldValue("MEMORY_TYPE") == "0x3F" ? 63 : 39;
 
   const numberOfRows = size === "16 x 2" ? 2 : 4;
   const numberOfColumns = size === "16 x 2" ? 16 : 20;
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "rgb_setup"
   ] = `eb.config_lcd(${numberOfRows}, ${numberOfColumns}, ${memoryType}) # Configures the LCD Screen pins\n`;
   return "";
 };
 
-Blockly["Arduino"]["lcd_setup"] = function (block) {
+arduinoGenerator["lcd_setup"] = function (block) {
   const size = block.getFieldValue("SIZE");
   const memoryAddressLCDType = block.getFieldValue("MEMORY_TYPE").toUpperCase();
 
   const numberOfRows = size === "16 x 2" ? 2 : 4;
   const numberOfColumns = size === "16 x 2" ? 16 : 20;
-  Blockly["Arduino"].libraries_["define_wire"] =
+  arduinoLibraries["define_wire"] =
     "#include <Wire.h>;  // Include the Wire library for I2C communication.";
-  Blockly["Arduino"].libraries_["define_liquid_crystal_i2c_big"] =
+  arduinoLibraries["define_liquid_crystal_i2c_big"] =
     "#include <LiquidCrystal_I2C.h>;  // Include the LiquidCrystal_I2C library for controlling the LCD";
-  Blockly["Arduino"].libraries_["liquid_crystal_ic2_lcd_object"] =
+  arduinoLibraries["liquid_crystal_ic2_lcd_object"] =
     "LiquidCrystal_I2C lcd(" +
     memoryAddressLCDType +
     "," +
@@ -33,7 +36,7 @@ Blockly["Arduino"]["lcd_setup"] = function (block) {
     numberOfColumns +
     `); // Create an LCD object with I2C address ${memoryAddressLCDType}, ${numberOfRows} rows, and ${numberOfColumns} columns`;
 
-  Blockly["Arduino"].setupCode_[
+  arduinoSetupCode[
     "liquid_crystal_ic2_lcd"
   ] = `   lcd.init(); // Initialize the LCD
    lcd.backlight(); // Turn on the LCD backlight\n`;
@@ -41,7 +44,7 @@ Blockly["Arduino"]["lcd_setup"] = function (block) {
   return "";
 };
 
-Blockly["Arduino"]["lcd_scroll"] = function (block) {
+arduinoGenerator["lcd_scroll"] = function (block) {
   const dropdown_dir = block.getFieldValue("DIR");
 
   if (dropdown_dir === "RIGHT") {
@@ -51,7 +54,7 @@ Blockly["Arduino"]["lcd_scroll"] = function (block) {
   }
 };
 
-Blockly["Python"]["lcd_scroll"] = function (block) {
+pythonGenerator["lcd_scroll"] = function (block) {
   const dropdown_dir = block.getFieldValue("DIR");
   if (dropdown_dir === "RIGHT") {
     return "eb.lcd_scrollright() \n";
@@ -60,21 +63,21 @@ Blockly["Python"]["lcd_scroll"] = function (block) {
   }
 };
 
-Blockly["Arduino"]["lcd_screen_simple_print"] = function (
+arduinoGenerator["lcd_screen_simple_print"] = function (
   block,
   generator: CodeGenerator
 ) {
-  const textRow1 = Blockly["Arduino"].valueToCode(
+  const textRow1 = arduinoGenerator.valueToCode(
     block,
     "ROW_1",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
-  const textRow2 = Blockly["Arduino"].valueToCode(
+  const textRow2 = arduinoGenerator.valueToCode(
     block,
     "ROW_2",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
-  const workspace = Blockly.getMainWorkspace();
+  const workspace = getWorkspace();
   const setupblock = workspace
     .getAllBlocks()
     .find((b) => b.type === "lcd_setup");
@@ -83,20 +86,20 @@ Blockly["Arduino"]["lcd_screen_simple_print"] = function (
     const size = setupblock.getFieldValue("SIZE");
     numRows = size === "16 x 2" ? 2 : 4;
   }
-  const textRow3 = Blockly["Arduino"].valueToCode(
+  const textRow3 = arduinoGenerator.valueToCode(
     block,
     "ROW_3",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
-  const textRow4 = Blockly["Arduino"].valueToCode(
+  const textRow4 = arduinoGenerator.valueToCode(
     block,
     "ROW_4",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
-  let seconds = Blockly["Arduino"].valueToCode(
+  let seconds: string|number = arduinoGenerator.valueToCode(
     block,
     "DELAY",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
   function printRow(row, textRow) {
@@ -124,31 +127,31 @@ ${printRow(1, textRow2)}`;
   if (row4 !== "") {
     code += `\n${row4}`;
   }
-  code += `\ndelay(${seconds}); // Wait ${seconds / 1000} seconds
+  code += `\ndelay(${seconds}); 
 lcd.clear(); // Clear LCD Screen
 
 `;
   return code;
 };
 
-Blockly["Python"]["lcd_screen_simple_print"] = function (
+pythonGenerator["lcd_screen_simple_print"] = function (
   block,
   generator: CodeGenerator
 ) {
-  Blockly["Python"].imports_["delay"] =
+  pythonImports["delay"] =
     "import time # imports the time library\n";
 
-  const textRow1 = Blockly["Python"].valueToCode(
+  const textRow1 = pythonGenerator.valueToCode(
     block,
     "ROW_1",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
-  const textRow2 = Blockly["Python"].valueToCode(
+  const textRow2 = pythonGenerator.valueToCode(
     block,
     "ROW_2",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
-  const workspace = Blockly.getMainWorkspace();
+  const workspace = getWorkspace();
   const setupblock = workspace
     .getAllBlocks()
     .find((b) => b.type === "lcd_setup");
@@ -158,20 +161,20 @@ Blockly["Python"]["lcd_screen_simple_print"] = function (
     numRows = size === "16 x 2" ? 2 : 4;
   }
 
-  const textRow3 = Blockly["Python"].valueToCode(
+  const textRow3 = pythonGenerator.valueToCode(
     block,
     "ROW_3",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
-  const textRow4 = Blockly["Python"].valueToCode(
+  const textRow4 = pythonGenerator.valueToCode(
     block,
     "ROW_4",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
-  const seconds = Blockly["Python"].valueToCode(
+  const seconds = pythonGenerator.valueToCode(
     block,
     "DELAY",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
 
   if (numRows == 2) {
@@ -191,84 +194,84 @@ time.sleep(${seconds}) # Wait for ${seconds} seconds
 eb.lcd_clear() # clear screen\n`;
 };
 
-Blockly["Arduino"]["lcd_backlight"] = function (block) {
+arduinoGenerator["lcd_backlight"] = function (block) {
   return block.getFieldValue("BACKLIGHT").toUpperCase() === "ON"
     ? "lcd.backlight(); // Turn on backlight\n"
     : "lcd.noBacklight(); // Turn off backlight\n";
 };
 
-Blockly["Python"]["lcd_backlight"] = function (block) {
+pythonGenerator["lcd_backlight"] = function (block) {
   return block.getFieldValue("BACKLIGHT").toUpperCase() === "ON"
     ? "eb.lcd_toggle_backlight(True) # Turn on the LCD backlight\n"
     : "eb.lcd_toggle_backlight(False) # Turn off the LCD backlight\n";
 };
 
-Blockly["Arduino"]["lcd_screen_clear"] = function (block) {
+arduinoGenerator["lcd_screen_clear"] = function (block) {
   return "lcd.clear(); // Clear LCD Screen.\n";
 };
 
-Blockly["Python"]["lcd_screen_clear"] = function (block) {
+pythonGenerator["lcd_screen_clear"] = function (block) {
   return "eb.lcd_clear() # Clear the LCD screen\n";
 };
 
-Blockly["Arduino"]["lcd_screen_print"] = function (block) {
+arduinoGenerator["lcd_screen_print"] = function (block) {
   let row = numberToCode(
-    Blockly["Arduino"].valueToCode(
+    arduinoGenerator.valueToCode(
       block,
       "ROW",
-      Blockly["Arduino"].ORDER_ATOMIC
+      ArduinoOrder.ATOMIC
     )
   );
   let column = numberToCode(
-    Blockly["Arduino"].valueToCode(
+    arduinoGenerator.valueToCode(
       block,
       "COLUMN",
-      Blockly["Arduino"].ORDER_ATOMIC
+      ArduinoOrder.ATOMIC
     )
   );
-  const message = Blockly["Arduino"].valueToCode(
+  const message = arduinoGenerator.valueToCode(
     block,
     "PRINT",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
   return `lcd.setCursor(${column}, ${row}); // Set position to print on the LCD screen 
 lcd.print(${message}); // Print a message on the LCD screen\n`;
 };
 
-Blockly["Python"]["lcd_screen_print"] = function (block) {
+pythonGenerator["lcd_screen_print"] = function (block) {
   let row = numberToCode(
-    Blockly["Python"].valueToCode(block, "ROW", Blockly["Python"].ORDER_ATOMIC)
+    pythonGenerator.valueToCode(block, "ROW", PythonOrder.ATOMIC)
   );
   let column = numberToCode(
-    Blockly["Python"].valueToCode(
+    pythonGenerator.valueToCode(
       block,
       "COLUMN",
-      Blockly["Python"].ORDER_ATOMIC
+      PythonOrder.ATOMIC
     )
   );
-  const message = Blockly["Python"].valueToCode(
+  const message = pythonGenerator.valueToCode(
     block,
     "PRINT",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
 
   return `eb.lcd_print(${row}, ${column}, ${message}) # Print a message on the LCD screen at specified row and column\n`;
 };
 
-Blockly["Arduino"]["lcd_blink"] = function (block) {
+arduinoGenerator["lcd_blink"] = function (block) {
   let row = numberToCode(
-    Blockly["Arduino"].valueToCode(
+    arduinoGenerator.valueToCode(
       block,
       "ROW",
-      Blockly["Arduino"].ORDER_ATOMIC
+      ArduinoOrder.ATOMIC
     )
   );
   let column = numberToCode(
-    Blockly["Arduino"].valueToCode(
+    arduinoGenerator.valueToCode(
       block,
       "COLUMN",
-      Blockly["Arduino"].ORDER_ATOMIC
+      ArduinoOrder.ATOMIC
     )
   );
   const blink = block.getFieldValue("BLINK").toUpperCase() === "BLINK";
@@ -279,19 +282,19 @@ Blockly["Arduino"]["lcd_blink"] = function (block) {
   return code;
 };
 
-Blockly["Python"]["lcd_blink"] = function (block) {
+pythonGenerator["lcd_blink"] = function (block) {
   let row = numberToCode(
-    Blockly["Arduino"].valueToCode(
+    arduinoGenerator.valueToCode(
       block,
       "ROW",
-      Blockly["Arduino"].ORDER_ATOMIC
+      ArduinoOrder.ATOMIC
     )
   );
   let column = numberToCode(
-    Blockly["Arduino"].valueToCode(
+    arduinoGenerator.valueToCode(
       block,
       "COLUMN",
-      Blockly["Arduino"].ORDER_ATOMIC
+      ArduinoOrder.ATOMIC
     )
   );
   const blink = block.getFieldValue("BLINK").toUpperCase() === "BLINK";

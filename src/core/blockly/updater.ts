@@ -22,7 +22,7 @@ import {
   getBlocksByName,
 } from "./helpers/block.helper";
 import _ from "lodash";
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import { ArduinoComponentType } from "../frames/arduino.frame";
 
 export interface Updater {

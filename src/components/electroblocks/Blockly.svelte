@@ -1,5 +1,5 @@
 <script>
-  import Blockly from 'blockly';
+  import * as Blockly from 'blockly';
   import { onMount, onDestroy } from 'svelte';
 
   import { WindowType, resizeStore } from '../../stores/resize.store';

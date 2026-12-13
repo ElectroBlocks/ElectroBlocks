@@ -1,21 +1,21 @@
-import Blockly from 'blockly';
+import * as Blockly from 'blockly';
 import type { Block } from 'blockly';
+import { arduinoGenerator, ArduinoOrder } from '../../core/blockly/generators/arduino';
+import { pythonGenerator, PythonOrder } from '../../core/blockly/generators/python';
 
-Blockly['Arduino']['logic_boolean'] = function(block: Block) {
+arduinoGenerator['logic_boolean'] = function(block: Block) {
   // Boolean values true and false.
   const code = block.getFieldValue('BOOL') === 'TRUE' ? 'true' : 'false';
-  return [code, Blockly['Arduino'].ORDER_ATOMIC];
+  return [code, ArduinoOrder.ATOMIC];
 };
 
-Blockly['Python']['logic_boolean'] = function(block: Block) {
+pythonGenerator['logic_boolean'] = function(block: Block) {
   const code = block.getFieldValue('BOOL') == 'TRUE' ? 'True' : 'False';
-  return [code, Blockly['Python'].ORDER_ATOMIC];
+  return [code, PythonOrder.ATOMIC];
 }
 
-Blockly["Python"].ORDER_EQUALITY = Blockly["Python"].ORDER_COMPARISON;
-Blockly["Python"].ORDER_RELATIONAL = Blockly["Python"].ORDER_COMPARISON;
 
-Blockly['Arduino']['logic_compare'] = function(block: Block) {
+arduinoGenerator['logic_compare'] = function(block: Block) {
   // Comparison operator.
   const OPERATORS = {
     EQ: '==',
@@ -28,15 +28,15 @@ Blockly['Arduino']['logic_compare'] = function(block: Block) {
   const operator = OPERATORS[block.getFieldValue('OP')];
   const order =
     operator === '==' || operator === '!='
-      ? Blockly['Arduino'].ORDER_EQUALITY
-      : Blockly['Arduino'].ORDER_RELATIONAL;
-  const argument0 = Blockly['Arduino'].valueToCode(block, 'A', order) || '0';
-  const argument1 = Blockly['Arduino'].valueToCode(block, 'B', order) || '0';
+      ? ArduinoOrder.EQUALITY
+      : ArduinoOrder.RELATIONAL;
+  const argument0 = arduinoGenerator.valueToCode(block, 'A', order) || '0';
+  const argument1 = arduinoGenerator.valueToCode(block, 'B', order) || '0';
   const code = "(" + argument0 + " " + operator + " " + argument1 + ")";
   return [code, order];
 };
 
-Blockly['Python']['logic_compare'] = function(block: Block) {
+pythonGenerator['logic_compare'] = function(block: Block) {
   // Comparison operator.
   const OPERATORS = {
     EQ: '==',
@@ -47,25 +47,21 @@ Blockly['Python']['logic_compare'] = function(block: Block) {
     GTE: '>='
   };
   const operator = OPERATORS[block.getFieldValue('OP')];
-  const order =
-    operator === '==' || operator === '!='
-      ? Blockly['Python'].ORDER_COMPARISON
-      : Blockly['Python'].ORDER_RELATIONAL;
-  const argument0 = Blockly['Python'].valueToCode(block, 'A', order) || '0';
-  const argument1 = Blockly['Python'].valueToCode(block, 'B', order) || '0';
+  const argument0 = pythonGenerator.valueToCode(block, 'A', PythonOrder.RELATIONAL) || '0';
+  const argument1 = pythonGenerator.valueToCode(block, 'B', PythonOrder.RELATIONAL) || '0';
   const code = "(" + argument0 + " " + operator + " " + argument1 + ")";
-  return [code, order];
+  return [code, PythonOrder.RELATIONAL];
 }
 
-Blockly['Arduino']['logic_operation'] = function(block: Block) {
+arduinoGenerator['logic_operation'] = function(block: Block) {
   // Operations 'and', 'or'.
   const operator = block.getFieldValue('OP') === 'AND' ? '&&' : '||';
   const order =
     operator === '&&'
-      ? Blockly['Arduino'].ORDER_LOGICAL_AND
-      : Blockly['Arduino'].ORDER_LOGICAL_OR;
-  let argument0 = Blockly['Arduino'].valueToCode(block, 'A', order);
-  let argument1 = Blockly['Arduino'].valueToCode(block, 'B', order);
+      ? ArduinoOrder.LOGICAL_AND
+      : ArduinoOrder.LOGICAL_OR;
+  let argument0 = arduinoGenerator.valueToCode(block, 'A', order);
+  let argument1 = arduinoGenerator.valueToCode(block, 'B', order);
   if (!argument0 && !argument1) {
     // If there are no arguments, then the return value is false.
     argument0 = 'false';
@@ -84,15 +80,15 @@ Blockly['Arduino']['logic_operation'] = function(block: Block) {
   return [code, order];
 };
 
-Blockly['Python']['logic_operation'] = function(block: Block) {
+pythonGenerator['logic_operation'] = function(block: Block) {
   // Operations 'and', 'or'.
   const operator = block.getFieldValue('OP') === 'AND' ? 'and' : 'or';
   const order =
     operator === 'and'
-      ? Blockly['Python'].ORDER_LOGICAL_AND
-      : Blockly['Python'].ORDER_LOGICAL_OR;
-  let argument0 = Blockly['Python'].valueToCode(block, 'A', order);
-  let argument1 = Blockly['Python'].valueToCode(block, 'B', order);
+      ? PythonOrder.LOGICAL_AND
+      : PythonOrder.LOGICAL_OR;
+  let argument0 = pythonGenerator.valueToCode(block, 'A', order);
+  let argument1 = pythonGenerator.valueToCode(block, 'B', order);
   if (!argument0 && !argument1) {
     // If there are no arguments, then the return value is False.
     argument0 = 'False';
@@ -111,7 +107,7 @@ Blockly['Python']['logic_operation'] = function(block: Block) {
   return [code, order];
 }
 
-Blockly["Arduino"]["control_if"] = function (block: Block) {
+arduinoGenerator["control_if"] = function (block: Block) {
   let code = "",
     branchCode,
     conditionCode;
@@ -120,12 +116,12 @@ Blockly["Arduino"]["control_if"] = function (block: Block) {
 
   do {
     conditionCode =
-      Blockly["Arduino"].valueToCode(
+      arduinoGenerator.valueToCode(
         block,
         "IF" + n,
-        Blockly["Arduino"].ORDER_NONE
+        ArduinoOrder.NONE
       ) || "false";
-    branchCode = Blockly["Arduino"].statementToCode(block, "DO" + n);
+    branchCode = arduinoGenerator.statementToCode(block, "DO" + n);
     code +=
       (n > 0 ? " else " : "") +
       "if (" +
@@ -138,13 +134,13 @@ Blockly["Arduino"]["control_if"] = function (block: Block) {
   } while (block.getInput("IF" + n));
 
   if (block.getInput("ELSE")) {
-    branchCode = Blockly["Arduino"].statementToCode(block, "ELSE");
+    branchCode = arduinoGenerator.statementToCode(block, "ELSE");
     code += " else {\n" + branchCode + "}";
   }
   return code + "\n";
 };
 
-Blockly['Python']['control_if'] = function(block: Block) {
+pythonGenerator['control_if'] = function(block: Block) {
   let code = "",
   branchCode,
   conditionCode;
@@ -153,8 +149,8 @@ Blockly['Python']['control_if'] = function(block: Block) {
    
   do{
     conditionCode = 
-      Blockly['Python'].valueToCode(block, 'IF' + n, Blockly['Python'].ORDER_NONE) || 'False';
-    branchCode = Blockly['Python'].statementToCode(block, 'DO' + n);
+      pythonGenerator.valueToCode(block, 'IF' + n, PythonOrder.NONE) || 'False';
+    branchCode = pythonGenerator.statementToCode(block, 'DO' + n);
     code +=
       (n > 0 ? 'elif ' : 'if ') +
       conditionCode + ':\n' +
@@ -163,30 +159,30 @@ Blockly['Python']['control_if'] = function(block: Block) {
   } while (block.getInput('IF' + n));
 
   if (block.getInput('ELSE')) {
-    branchCode = Blockly['Python'].statementToCode(block, 'ELSE');
+    branchCode = pythonGenerator.statementToCode(block, 'ELSE');
     code += 'else:\n' + branchCode;
   }
   return code + '\n';
 };
 
-Blockly['Arduino']['controls_ifelse'] = Blockly['Arduino']['control_if'];
+arduinoGenerator['controls_ifelse'] = arduinoGenerator['control_if'];
 
-Blockly['Python']['controls_ifelse'] = Blockly['Python']['control_if'];
+pythonGenerator['controls_ifelse'] = pythonGenerator['control_if'];
 
-Blockly['Arduino']['logic_negate'] = function(block: Block) {
+arduinoGenerator['logic_negate'] = function(block: Block) {
   // Negation.
-  const order = Blockly['Arduino'].ORDER_UNARY_PREFIX;
+  const order = ArduinoOrder.UNARY_NEGATION;
   const argument0 =
-    Blockly['Arduino'].valueToCode(block, 'BOOL', order) || 'true';
+    arduinoGenerator.valueToCode(block, 'BOOL', order) || 'true';
   const code = '!' + argument0;
   return [code, order];
 };
 
-Blockly['Python']['logic_negate'] = function(block: Block) {
+pythonGenerator['logic_negate'] = function(block: Block) {
   // Negation.
-  const order = Blockly['Python'].ORDER_LOGICAL_NOT;
+  const order = PythonOrder.LOGICAL_NOT;
   const argument0 =
-    Blockly['Python'].valueToCode(block, 'BOOL', order) || 'True';
+    pythonGenerator.valueToCode(block, 'BOOL', order) || 'True';
   const code = 'not ' + argument0;
   return [code, order];
 };

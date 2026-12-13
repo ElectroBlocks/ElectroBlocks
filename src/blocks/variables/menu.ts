@@ -1,5 +1,5 @@
 import type { WorkspaceSvg } from "blockly";
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import {
   createBlock,
   connectToArduinoBlock,

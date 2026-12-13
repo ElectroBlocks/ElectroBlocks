@@ -1,36 +1,38 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import type { Block } from "blockly";
+import { arduinoFunctions, arduinoGenerator, ArduinoOrder, arduinoSetupCode } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, PythonOrder, pythonSetupCode } from "../../core/blockly/generators/python";
 
-Blockly["Arduino"]["ultra_sonic_sensor_motion"] = function (block: Block) {
-  return ["ultraSonicDistance()", Blockly["Arduino"].ORDER_ATOMIC];
+arduinoGenerator["ultra_sonic_sensor_motion"] = function (block: Block) {
+  return ["ultraSonicDistance()", ArduinoOrder.ATOMIC];
 };
 
-Blockly["Python"]["ultra_sonic_sensor_motion"] = function (block: Block) {
-  return ["eb.motion_distance_cm()", Blockly["Python"].ORDER_ATOMIC];
+pythonGenerator["ultra_sonic_sensor_motion"] = function (block: Block) {
+  return ["eb.motion_distance_cm()", PythonOrder.ATOMIC];
 };
 
-Blockly["Python"]["ultra_sonic_sensor_setup"] = function (block: Block) {
+pythonGenerator["ultra_sonic_sensor_setup"] = function (block: Block) {
   const echoPin = block.getFieldValue("PIN_ECHO");
   const trigPin = block.getFieldValue("PIN_TRIG");
 
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "ultra_sonic_sensor_setup"
   ] = `eb.config_motion_sensor(${echoPin}, ${trigPin}) # Setup Motion Sensor. EchoPin = ${echoPin} TrigPin = ${trigPin}\n`;
 
   return "";
 };
 
-Blockly["Arduino"]["ultra_sonic_sensor_setup"] = function (block: Block) {
+arduinoGenerator["ultra_sonic_sensor_setup"] = function (block: Block) {
   const echoPin = block.getFieldValue("PIN_ECHO");
   const trigPin = block.getFieldValue("PIN_TRIG");
 
-  Blockly["Arduino"].setupCode_[
+  arduinoSetupCode[
     "setup_input_" + echoPin
   ] = `   pinMode(${echoPin}, INPUT); // Set pin ${echoPin} as input for the echo signal \n`;
-  Blockly["Arduino"].setupCode_[
+  arduinoSetupCode[
     "setup_input_" + trigPin
   ] = `   pinMode(${trigPin}, OUTPUT); // Set pin ${trigPin} as output for the trigger signal \n`;
-  Blockly["Arduino"].functionNames_[
+  arduinoFunctions[
     "pulse_in_function"
   ] = `// This is function to Trigger the ultrasonic sensor and measure the distance
 double ultraSonicDistance() {

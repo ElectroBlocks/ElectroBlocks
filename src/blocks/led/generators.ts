@@ -1,11 +1,13 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import type { Block } from "blockly";
+import { arduinoGenerator, arduinoSetupCode, ArduinoOrder } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, PythonOrder, pythonSetupCode } from "../../core/blockly/generators/python";
 
-Blockly["Arduino"]["led"] = function (block: Block) {
+arduinoGenerator["led"] = function (block: Block) {
   const pin = block.getFieldValue("PIN");
   const state = block.getFieldValue("STATE");
 
-  Blockly["Arduino"].setupCode_["led_pin" + pin] =
+  arduinoSetupCode["led_pin" + pin] =
     "   pinMode(" + pin + ", OUTPUT);  // Configures led pin as an output\n";
   const ledState = state === "ON" ? "HIGH" : "LOW";
   return `digitalWrite(${pin}, ${ledState}); // Set defined pin to ${
@@ -13,10 +15,10 @@ Blockly["Arduino"]["led"] = function (block: Block) {
   }\n`;
 };
 
-Blockly["Python"]["led"] = function (block: Block) {
+pythonGenerator["led"] = function (block: Block) {
   const pin = block.getFieldValue("PIN");
   const state = block.getFieldValue("STATE");
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "write_pin_" + pin
   ] = `eb.digital_write_config(${pin})\n`;
 
@@ -24,15 +26,15 @@ Blockly["Python"]["led"] = function (block: Block) {
   return `eb.digital_write(${pin}, ${ledState}) # Turns the led ${state.toLowerCase()}\n`;
 };
 
-Blockly["Python"]["led_fade"] = function (block: Block) {
+pythonGenerator["led_fade"] = function (block: Block) {
   const pin = block.getFieldValue("PIN");
-  const fadeNumber = Blockly["Python"].valueToCode(
+  const fadeNumber = pythonGenerator.valueToCode(
     block,
     "FADE",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
 
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "write_pin_" + pin
   ] = `eb.analog_write_config(${pin})`;
 
@@ -40,15 +42,15 @@ Blockly["Python"]["led_fade"] = function (block: Block) {
 };
 
 
-Blockly["Arduino"]["led_fade"] = function (block: Block) {
+arduinoGenerator["led_fade"] = function (block: Block) {
   const pin = block.getFieldValue("PIN");
-  const fadeNumber = Blockly["Arduino"].valueToCode(
+  const fadeNumber = arduinoGenerator.valueToCode(
     block,
     "FADE",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
-  Blockly["Arduino"].setupCode_["led_pin" + pin] =
+  arduinoSetupCode["led_pin" + pin] =
     "   pinMode(" + pin + ", OUTPUT); // Configures led pin as an output\n";
 
   return "analogWrite(" + pin + ", " + (fadeNumber || 1) + "); \n";

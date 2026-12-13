@@ -1,19 +1,27 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import type { Block } from "blockly";
 import { createDoubleToStringCFunc } from "../debug/generators";
 import * as _ from "lodash";
+import { arduinoGenerator, ArduinoOrder, arduinoFunctions } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, PythonOrder, pythonFunctions } from "../../core/blockly/generators/python";
 
-Blockly["Arduino"]["text"] = function (block: Block) {
+arduinoGenerator["text"] = function (block: Block) {
   // Text value.
   const code =
-    "String(" + Blockly["Arduino"].quote_(block.getFieldValue("TEXT")) + ")";
-  return [code, Blockly["Arduino"].ORDER_ATOMIC];
+    "String(" + block.getFieldValue("TEXT") + ")";
+  return [code, ArduinoOrder.ATOMIC];
 };
 
-Blockly["Python"]["text"] = function (block: Block)  {
+pythonGenerator["text"] = function (block: Block)  {
   const code = `"${block.getFieldValue("TEXT")}"`;
-  return [code, Blockly["Python"].ORDER_ATOMIC];
+  return [code, PythonOrder.ATOMIC];
 }
+
+/**
+ * Regular expression to detect a single-quoted string literal.
+ */
+const arduinoStrRegExp = /^\s*'([^']|\\')*'\s*$/;
+const pytonStrRegExp = /^(['"])(?:\\.|[^\\])*?\1$/;
 
 /**
  * Enclose the provided value in 'String(...)' function.
@@ -21,50 +29,45 @@ Blockly["Python"]["text"] = function (block: Block)  {
  * @param {string} value Code evaluating to a value.
  * @return {string} Code evaluating to a string.
  */
-Blockly["Arduino"].text.forceString_ = function (value) {
-  if (Blockly["Arduino"].text.forceString_.strRegExp.it(value)) {
+const arduinoGeneratorForceString_ = function (value) {
+  if (arduinoStrRegExp.test(value)) {
     return value;
   }
   return "String(" + value + ")";
 };
 
-Blockly["Python"].text.forceString_ = function (value) {
-  if (Blockly["Python"].text.forceString_.strRegExp.test(value)) {
+const pythonGeneratorForceString = function (value) {
+  if (pytonStrRegExp.test(value)) {
     return value;
   }
   return `str(${value})`;
 };
-/**
- * Regular expression to detect a single-quoted string literal.
- */
-Blockly["Arduino"].text.forceString_.strRegExp = /^\s*'([^']|\\')*'\s*$/;
-Blockly["Python"].text.forceString_.strRegExp = /^(['"])(?:\\.|[^\\])*?\1$/;
 
-Blockly["Arduino"]["text_join"] = function (block: Block | any) {
+arduinoGenerator["text_join"] = function (block: Block | any) {
   if (block.itemCount_ === 0) {
-    return ['""', Blockly["Arduino"].ORDER_ATOMIC];
+    return ['""', ArduinoOrder.ATOMIC];
   }
 
   if (block.itemCount_ === 1) {
     const element =
-      Blockly["Arduino"].valueToCode(
+      arduinoGenerator.valueToCode(
         block,
         "ADD0",
-        Blockly["Arduino"].ORDER_NONE
+        ArduinoOrder.NONE
       ) || '""';
     return [
-      Blockly["Arduino"].text.forceString_(element),
-      Blockly["Arduino"].ORDER_ATOMIC,
+      arduinoGeneratorForceString_(element),
+      ArduinoOrder.ATOMIC,
     ];
   }
 
   const parts = [];
 
   for (let i = 0; i < block.itemCount_; i += 1) {
-    const part = Blockly["Arduino"].valueToCode(
+    const part = arduinoGenerator.valueToCode(
       block,
       "ADD" + i,
-      Blockly["Arduino"].ORDER_COMMA
+      ArduinoOrder.ATOMIC
     );
     if (part.length > 0) {
       parts.push(part);
@@ -73,172 +76,172 @@ Blockly["Arduino"]["text_join"] = function (block: Block | any) {
 
   const code = parts.join(" + ");
 
-  return [code, Blockly["Arduino"].ORDER_ATOMIC];
+  return [code, ArduinoOrder.ATOMIC];
 };
 
-Blockly["Python"]["text_join"] = function (block) {
+pythonGenerator["text_join"] = function (block) {
   if (block.itemCount_ === 0) {
-    return ['""', Blockly["Python"].ORDER_ATOMIC];
+    return ['""', PythonOrder.ATOMIC];
   }
 
   if (block.itemCount_ === 1) {
-    const element = Blockly["Python"].valueToCode(
+    const element = pythonGenerator.valueToCode(
       block,
       "ADD0",
-      Blockly["Python"].ORDER_NONE
+      PythonOrder.NONE
     ) || '""';
     return [
-      Blockly["Python"].text.forceString_(element),
-      Blockly["Python"].ORDER_ATOMIC,
+      pythonGeneratorForceString(element),
+      PythonOrder.ATOMIC,
     ];
   }
 
   const parts = [];
 
   for (let i = 0; i < block.itemCount_; i++) {
-    const part = Blockly["Python"].valueToCode(
+    const part = pythonGenerator.valueToCode(
       block,
       "ADD" + i,
-      Blockly["Python"].ORDER_NONE
+      PythonOrder.NONE
     );
     if (part && part.length > 0) {
-      parts.push(Blockly["Python"].text.forceString_(part));
+      parts.push(pythonGeneratorForceString(part));
     }
   }
 
   const code = parts.join(" + ");
-  return [code, Blockly["Python"].ORDER_ADDITIVE];
+  return [code, PythonOrder.ADDITIVE];
 };
 
 
 
-Blockly["Arduino"]["text_length"] = function (block: Block | any) {
-  Blockly["Arduino"].functionNames_["textLength"] =
+arduinoGenerator["text_length"] = function (block: Block | any) {
+  arduinoFunctions["textLength"] =
     "double textLength(String str) {\n" +
     "\t return (double)str.length(); \n" +
     "}\n";
 
-  const str = Blockly["Arduino"].valueToCode(
+  const str = arduinoGenerator.valueToCode(
     block,
     "VALUE",
-    Blockly["Arduino"].ORDER_COMMA
+    ArduinoOrder.ATOMIC
   );
 
-  return ["textLength(" + str + ")", Blockly["Arduino"].ORDER_ATOMIC];
+  return ["textLength(" + str + ")", ArduinoOrder.ATOMIC];
 };
 
-Blockly["Python"]["text_length"] = function (block) {
-  const str = Blockly["Python"].valueToCode(
+pythonGenerator["text_length"] = function (block) {
+  const str = pythonGenerator.valueToCode(
     block,
     "VALUE",
-    Blockly["Python"].ORDER_NONE
+    PythonOrder.NONE
   ) || '""';
 
-  return [`len(${str})`, Blockly["Python"].ORDER_FUNCTION_CALL];
+  return [`len(${str})`, PythonOrder.FUNCTION_CALL];
 };
 
 
-Blockly["Arduino"]["text_isEmpty"] = function (block: Block | any) {
-  Blockly["Arduino"].functionNames_["textLength"] =
+arduinoGenerator["text_isEmpty"] = function (block: Block | any) {
+  arduinoFunctions["textLength"] =
     "double textLength(String str) {\n" +
     "\t return (double)str.length(); \n" +
     "}\n";
 
-  const str = Blockly["Arduino"].valueToCode(
+  const str = arduinoGenerator.valueToCode(
     block,
     "VALUE",
-    Blockly["Arduino"].ORDER_COMMA
+    ArduinoOrder.ATOMIC
   );
 
-  return ["(textLength(" + str + ") == 0)", Blockly["Arduino"].ORDER_ATOMIC];
+  return ["(textLength(" + str + ") == 0)", ArduinoOrder.ATOMIC];
 };
 
-Blockly["Python"]["text_isEmpty"] = function (block) {
-  const str = Blockly["Python"].valueToCode(
+pythonGenerator["text_isEmpty"] = function (block) {
+  const str = pythonGenerator.valueToCode(
     block,
     "VALUE",
-    Blockly["Python"].ORDER_NONE
+    PythonOrder.NONE
   ) || '""';
 
-  return [`(len(${str}) == 0)`, Blockly["Python"].ORDER_COMPARISON];
+  return [`(len(${str}) == 0)`, PythonOrder.CONDITIONAL];
 };
 
 
-Blockly["Arduino"]["number_to_string"] = function (block: Block | any) {
-  Blockly["Arduino"].functionNames_["double_to_string_debug"] =
+arduinoGenerator["number_to_string"] = function (block: Block | any) {
+  arduinoFunctions["double_to_string_debug"] =
     createDoubleToStringCFunc();
 
   const numberOfDecimals = block.getFieldValue("PRECISION");
-  const number = Blockly["Arduino"].valueToCode(
+  const number = arduinoGenerator.valueToCode(
     block,
     "NUMBER",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
   return [
     "double2string(" + number + ", " + numberOfDecimals + ")",
-    Blockly["Arduino"].ORDER_NONE,
+    ArduinoOrder.NONE,
   ];
 };
 
-Blockly["Python"]["number_to_string"] = function (block) {
+pythonGenerator["number_to_string"] = function (block) {
   const numberOfDecimals = block.getFieldValue("PRECISION");
-  const number = Blockly["Python"].valueToCode(
+  const number = pythonGenerator.valueToCode(
     block,
     "NUMBER",
-    Blockly["Python"].ORDER_NONE
+    PythonOrder.NONE
   ) || "0";
 
   const code = `f"{${number}:.${numberOfDecimals}f}"`;
 
-  return [code, Blockly["Python"].ORDER_ATOMIC];
+  return [code, PythonOrder.ATOMIC];
 };
 
 
-Blockly["Arduino"]["text_changeCase"] = function (block: Block | any) {
-  Blockly["Arduino"].functionNames_["upperCaseString"] =
+arduinoGenerator["text_changeCase"] = function (block: Block | any) {
+  arduinoFunctions["upperCaseString"] =
     "\nString upperCaseString(String str) {\n" +
     "\tstr.toUpperCase(); \n" +
     "\treturn str;\n" +
     "}\n";
 
-  Blockly["Arduino"].functionNames_["lowerCaseString"] =
+  arduinoFunctions["lowerCaseString"] =
     "\nString lowerCaseString(String str) {\n" +
     "\tstr.toLowerCase(); \n" +
     "\treturn str;\n" +
     "}\n";
 
   const transformType = block.getFieldValue("CASE");
-  const text = Blockly["Arduino"].valueToCode(
+  const text = arduinoGenerator.valueToCode(
     block,
     "TEXT",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
   if (transformType === "UPPERCASE") {
-    return ["upperCaseString(" + text + ")", Blockly["Arduino"].ORDER_ATOMIC];
+    return ["upperCaseString(" + text + ")", ArduinoOrder.ATOMIC];
   } else {
-    return ["lowerCaseString(" + text + ")", Blockly["Arduino"].ORDER_ATOMIC];
+    return ["lowerCaseString(" + text + ")", ArduinoOrder.ATOMIC];
   }
 };
 
-Blockly["Python"]["text_changeCase"] = function (block) {
+pythonGenerator["text_changeCase"] = function (block) {
   const transformType = block.getFieldValue("CASE");
-  const text = Blockly["Python"].valueToCode(
+  const text = pythonGenerator.valueToCode(
     block,
     "TEXT",
-    Blockly["Python"].ORDER_FUNCTION_CALL
+    PythonOrder.FUNCTION_CALL
   ) || '""';
 
   if (transformType === "UPPERCASE") {
-    return [`${text}.upper()`, Blockly["Python"].ORDER_FUNCTION_CALL];
+    return [`${text}.upper()`, PythonOrder.FUNCTION_CALL];
   } else {
-    return [`${text}.lower()`, Blockly["Python"].ORDER_FUNCTION_CALL];
+    return [`${text}.lower()`, PythonOrder.FUNCTION_CALL];
   }
 };
 
 
-Blockly["Arduino"]["parse_string_block"] = function (block: Block | any) {
-  Blockly["Arduino"].functionNames_["text_get_part_of_string"] =
+arduinoGenerator["parse_string_block"] = function (block: Block | any) {
+  arduinoFunctions["text_get_part_of_string"] =
     "\nString getParseValue(String data, char separator, int index) { \n" +
     "\tint found = 0;" +
     "\tint strIndex[] = {0, -1}; \n" +
@@ -253,42 +256,42 @@ Blockly["Arduino"]["parse_string_block"] = function (block: Block | any) {
     '\treturn found>index ? data.substring(strIndex[0], strIndex[1]) : ""; \n' +
     "}\n";
 
-  const text = Blockly["Arduino"].valueToCode(
+  const text = arduinoGenerator.valueToCode(
     block,
     "VALUE",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
   const delimiter = "'" + block.getFieldValue("DELIMITER") + "'";
-  let position = Blockly["Arduino"].valueToCode(
+  let position : string|number = arduinoGenerator.valueToCode(
     block,
     "POSITION",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
-  if (!isNaN(position)) {
-    position = Math.round(position);
+  if (_.isNumber(position)) {
+    position = Math.round(+position);
     position = Math.abs(position);
     position = position > 0 ? position - 1 : position;
   }
 
   return [
     "getParseValue(" + text + ", " + delimiter + ", " + position + ")",
-    Blockly["Arduino"].ORDER_ATOMIC,
+    ArduinoOrder.ATOMIC,
   ];
 };
 
-// Blockly["Python"]["parse_string_block"] = function (block) {
-//   const text = Blockly["Python"].valueToCode(
+// pythonGenerator["parse_string_block"] = function (block) {
+//   const text = pythonGenerator.valueToCode(
 //     block,
 //     "VALUE",
-//     Blockly["Python"].ORDER_NONE
+//     PythonOrder.NONE
 //   ) || '""';
 
-//   const delimiter = Blockly["Python"].quote_(block.getFieldValue("DELIMITER"));
-//   let position = Blockly["Python"].valueToCode(
+//   const delimiter = pythonGenerator.quote_(block.getFieldValue("DELIMITER"));
+//   let position = pythonGenerator.valueToCode(
 //     block,
 //     "POSITION",
-//     Blockly["Python"].ORDER_NONE
+//     PythonOrder.NONE
 //   ) || "0";
 
 //   // Adjust to zero-based index like in the Arduino version
@@ -303,30 +306,30 @@ Blockly["Arduino"]["parse_string_block"] = function (block: Block | any) {
 //         return ""
 // )()`;  // Immediately invoke the lambda function
 
-//   return [code, Blockly["Python"].ORDER_NONE];
+//   return [code, PythonOrder.NONE];
 // };
 
-Blockly["Python"]["parse_string_block"] = function (block) {
-  Blockly["Python"].functionNames_[
+pythonGenerator["parse_string_block"] = function (block) {
+  pythonFunctions[
     "parse_string_block"
   ] = `def get_parse_value(data: str, separator: str, index: int, default: str = "") -> str:
     parts = data.split(separator)
     return parts[index] if 0 <= index < len(parts) else default
 `;
-  const text = Blockly["Python"].valueToCode(
+  const text = pythonGenerator.valueToCode(
     block,
     "VALUE",
-    Blockly["Python"].ORDER_NONE
+    PythonOrder.NONE
   ) || '""';
-  const delimiter = Blockly["Python"].quote_(block.getFieldValue("DELIMITER"));
-  let position = Blockly["Python"].valueToCode(
+  const delimiter = "'" + block.getFieldValue("DELIMITER") + "'";
+  let position = pythonGenerator.valueToCode(
     block,
     "POSITION",
-    Blockly["Python"].ORDER_NONE
+    PythonOrder.NONE
   ) || "0";
   // Adjust to zero-based index like in the Arduino version
   position = `max(0, (${position}) - 1)`;
   // Expanded multi-line version using triple quotes for readability
   const code = `get_parse_value(${text}, ${delimiter}, ${position})`;
-  return [code, Blockly["Python"].ORDER_NONE];
+  return [code, PythonOrder.NONE];
 };

@@ -1,5 +1,5 @@
 import { selectBoardBlockly } from "../../core/microcontroller/selectBoard";
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import { COLOR_THEME } from "../../core/blockly/constants/colors";
 
 Blockly.Blocks["digital_display_setup"] = {
@@ -42,13 +42,13 @@ Blockly.Blocks["digital_display_set"] = {
       )
       .appendField("Set Digital Display");
     this.appendDummyInput()
-      .setAlign(Blockly.ALIGN_RIGHT)
+      .setAlign(Blockly.inputs.Align.RIGHT)
       .appendField("Colon: ")
       .appendField(new Blockly.FieldCheckbox("TRUE"), "COLON");
 
     this.appendValueInput("TEXT")
       .setCheck(null)
-      .setAlign(Blockly.ALIGN_RIGHT)
+      .setAlign(Blockly.inputs.Align.RIGHT)
       .appendField("Text");
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);

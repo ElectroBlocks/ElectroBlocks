@@ -1,24 +1,27 @@
-import Blockly from 'blockly';
+import * as Blockly from 'blockly';
 import _ from 'lodash';
 import { hexToRgb } from '../../core/blockly/helpers/color.helper';
 import { createColorStruct } from "../color/generators";
+import { arduinoFunctions, arduinoGenerator, arduinoLibraries, ArduinoOrder, arduinoSetupCode } from '../../core/blockly/generators/arduino';
+import { pythonGenerator, PythonOrder, pythonSetupCode } from '../../core/blockly/generators/python';
 
-Blockly["Python"]["fastled_setup"] = function (block) {
+pythonGenerator["fastled_setup"] = function (block) {
   const numberOfLeds = block.getFieldValue("NUMBER_LEDS");
   const pin = block.getFieldValue("PIN");
   const brightness = block.getFieldValue("BRIGHTNESS");
   const colorOrder = block.getFieldValue("COLOR_ORDER");
   const chipSet = block.getFieldValue("CHIP_SET");
+  pythonGenerator["fastled_info"].numberOfLeds = numberOfLeds;
 
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "fastled"
   ] = `eb.config_rgb_strip("${pin}", ${numberOfLeds}, "${colorOrder}", ${brightness}) # Configures the NEOPIXEL strip\n`;
 
   return "";
 };
 
-Blockly["Python"]["fastled_set_all_colors"] = function (block) {
-  const maxLeds = Blockly["Arduino"]["fastled_info"].numberOfLeds;
+pythonGenerator["fastled_set_all_colors"] = function (block) {
+  const maxLeds = pythonGenerator["fastled_info"].numberOfLeds;
   let code = "eb.rgb_strip_set_all_colors([\n\t";
   for (let position = 1; position <= maxLeds; position += 1) {
     const hexColor = block.getFieldValue(getRowColId(position));
@@ -34,20 +37,20 @@ Blockly["Python"]["fastled_set_all_colors"] = function (block) {
   return code;
 };
 
-Blockly["Python"]["fastled_show_all_colors"] = function (block) {
+pythonGenerator["fastled_show_all_colors"] = function (block) {
   return `eb.rgb_strip_show_all() # Sets the color the led strip.\n`;
 };
 
-Blockly["Python"]["fastled_set_color"] = function (block) {
-  const color = Blockly["Python"].valueToCode(
+pythonGenerator["fastled_set_color"] = function (block) {
+  const color = pythonGenerator.valueToCode(
     block,
     "COLOR",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
-  const position = Blockly["Python"].valueToCode(
+  const position = pythonGenerator.valueToCode(
     block,
     "POSITION",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
   console.log(color);
   return `developer_temp_color = ${
@@ -56,7 +59,7 @@ Blockly["Python"]["fastled_set_color"] = function (block) {
 eb.rgb_strip_set_color(${position}, developer_temp_color.red, developer_temp_color.green, developer_temp_color.blue)\n`;
 };
 
-Blockly["Arduino"]["fastled_setup"] = function (block) {
+arduinoGenerator["fastled_setup"] = function (block) {
   createColorStruct();
 
   const numberOfLeds = block.getFieldValue("NUMBER_LEDS");
@@ -64,16 +67,16 @@ Blockly["Arduino"]["fastled_setup"] = function (block) {
   const brightness = block.getFieldValue("BRIGHTNESS");
   const colorOrder = block.getFieldValue("COLOR_ORDER");
   const chipSet = block.getFieldValue("CHIP_SET");
-  Blockly["Arduino"]["fastled_info"] = { numberOfLeds };
+  arduinoGenerator["fastled_info"] = { numberOfLeds };
   // This done to know when to cut off the loop
-  Blockly["Arduino"].libraries_["define_fastled"] = `
+  arduinoLibraries["define_fastled"] = `
 #include <FastLED.h>  // Includes the FastLED library for controlling LED strips
 #define NUM_LEDS ${numberOfLeds} // Defines the number of LEDs in the strip
 #define DATA_PIN ${pin} // Creates an array to hold the LED colors
 CRGB developer_leds[NUM_LEDS]; // Creates an array to hold the LED colors
 DevColor developer_temp_color = { 0, 0, 0};
 `;
-  Blockly["Arduino"].functionNames_["fastled_setColorFunction"] = `
+  arduinoFunctions["fastled_setColorFunction"] = `
 // Sets the color of a specific LED at the given position
 void setFastLEDColor(int pos, double red, double green, double blue) {
     pos = pos <= 0 ? 0 : pos; // Ensures the position is not negative
@@ -82,7 +85,7 @@ void setFastLEDColor(int pos, double red, double green, double blue) {
 }
 `;
 
-  Blockly["Arduino"].setupCode_["fastled"] = `
+  arduinoSetupCode["fastled"] = `
    // Initializes the LED strip
    FastLED.addLeds<${chipSet}, DATA_PIN, ${colorOrder}>(developer_leds, NUM_LEDS);
    // Sets the brightness of the LEDs
@@ -97,10 +100,10 @@ const getRowColId = (position: number): string => {
   return `${row}-${position - (row - 1) * 12}`;
 };
 
-Blockly["Arduino"]["fastled_set_all_colors"] = function (block) {
+arduinoGenerator["fastled_set_all_colors"] = function (block) {
   createColorStruct();
 
-  const maxLeds = Blockly["Arduino"]["fastled_info"].numberOfLeds;
+  const maxLeds = arduinoGenerator["fastled_info"].numberOfLeds;
   const statements = [`// Set all Colors for led strip \n`];
   for (let position = 1; position <= maxLeds; position += 1) {
     const hexColor = block.getFieldValue(getRowColId(position));
@@ -117,21 +120,21 @@ Blockly["Arduino"]["fastled_set_all_colors"] = function (block) {
   return statements.join("");
 };
 
-Blockly["Arduino"]["fastled_show_all_colors"] = function (block) {
+arduinoGenerator["fastled_show_all_colors"] = function (block) {
   return `FastLED.show(); // Sets the color the led strip.\n`;
 };
 
-Blockly["Arduino"]["fastled_set_color"] = function (block) {
-  const color = Blockly["Arduino"].valueToCode(
+arduinoGenerator["fastled_set_color"] = function (block) {
+  const color = arduinoGenerator.valueToCode(
     block,
     "COLOR",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
-  const position = Blockly["Arduino"].valueToCode(
+  const position = arduinoGenerator.valueToCode(
     block,
     "POSITION",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
   const fallbackColor = "{0,0,0}";

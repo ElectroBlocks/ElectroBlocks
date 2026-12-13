@@ -1,10 +1,12 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import { Block } from "blockly";
 import _ from "lodash";
 import { getBlockByType } from "../../core/blockly/helpers/block.helper";
+import { arduinoGenerator } from "../../core/blockly/generators/arduino";
+import { pythonGenerator } from "../../core/blockly/generators/python";
 
-Blockly["Python"]["arduino_setup"] = function (block: Block) {
-    const statementsSetup = Blockly["Python"].statementToCode(block, "setup");
+pythonGenerator["arduino_setup"] = function (block: Block) {
+    const statementsSetup = pythonGenerator.statementToCode(block, "setup");
 
     return `def setup():
 ${statementsSetup}
@@ -14,8 +16,8 @@ setup()
 `;
 };
 
-Blockly["Arduino"]["arduino_setup"] = function (block: Block) {
-  const statementsSetup = Blockly["Arduino"].statementToCode(block, "setup");
+arduinoGenerator["arduino_setup"] = function (block: Block) {
+  const statementsSetup = arduinoGenerator.statementToCode(block, "setup");
 
   return (
     "\n// Initialise the program settings and configurations" +
@@ -26,16 +28,16 @@ Blockly["Arduino"]["arduino_setup"] = function (block: Block) {
   );
 };
 
-Blockly["Python"]["arduino_loop"] = function (block: Block) {
-  const statementsLoop = Blockly["Python"].statementToCode(block, "loop");
+pythonGenerator["arduino_loop"] = function (block: Block) {
+  const statementsLoop = pythonGenerator.statementToCode(block, "loop");
   return `
 while True:
 ${statementsLoop}
 `;
 };
 
-Blockly["Arduino"]["arduino_loop"] = function (block: Block) {
-  const statementsLoop = Blockly["Arduino"].statementToCode(block, "loop");
+arduinoGenerator["arduino_loop"] = function (block: Block) {
+  const statementsLoop = arduinoGenerator.statementToCode(block, "loop");
 
   let resetBluetoothVariable = "";
   let resetMessageVariable = "";

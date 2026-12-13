@@ -1,8 +1,11 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import type { Block } from "blockly";
+import { arduinoFunctions, arduinoGenerator, arduinoListVariables, ArduinoOrder } from "../../core/blockly/generators/arduino";
+import { pythonFunctions, pythonGenerator, PythonOrder } from "../../core/blockly/generators/python";
+import { getWorkspace } from "../../core/blockly/helpers/workspace.helper";
 
 export const setZeroIndexAdjustFunc = () => {
-  Blockly["Arduino"].functionNames_[
+  arduinoFunctions[
     "zeroIndexAdjustNumber"
   ] = `\nint zeroIndexAdjustNumber(double pos) {
 	pos = pos <= 0 ? 0 : pos;
@@ -11,7 +14,7 @@ export const setZeroIndexAdjustFunc = () => {
 };
 
 export const setZeroIndexAdjustFuncPython = () => {
-  Blockly["Arduino"].functionNames_[
+  arduinoFunctions[
     "zeroIndexAdjustNumber"
   ] = `def safe_index(pos, length):
     return max(0, min(int(pos) - 1, length - 1))`;
@@ -25,12 +28,12 @@ const initListVariableC = function (block: Block, type: string) {
   const size = block.getFieldValue("SIZE");
 
   const variableId = block.getFieldValue("VAR");
-
-  Blockly["Arduino"].variablesInitCode_ +=
+  const variable = getWorkspace().getVariableMap().getVariableById(variableId);
+  arduinoListVariables[variableId] +=
     preStructBeforeVar +
     type.replace(" list", "") +
     " " +
-    Blockly["Arduino"].getVariableName(variableId) +
+    variable.getName() +
     "[" +
     size +
     "];\n";
@@ -39,22 +42,22 @@ const initListVariableC = function (block: Block, type: string) {
 };
 
 const setListVariableC = function (block: Block) {
-  const position = Blockly["Arduino"].valueToCode(
+  const position = arduinoGenerator.valueToCode(
     block,
     "POSITION",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
   const variableId = block.getFieldValue("VAR");
 
-  const value = Blockly["Arduino"].valueToCode(
+  const value = arduinoGenerator.valueToCode(
     block,
     "VALUE",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
   return (
-    Blockly["Arduino"].getVariableName(variableId) +
+    arduinoGenerator.getVariableName(variableId) +
     "[zeroIndexAdjustNumber(" +
     position +
     ")] = " +
@@ -66,101 +69,101 @@ const setListVariableC = function (block: Block) {
 const getListVariableC = function (block: Block) {
   const variableId = block.getFieldValue("VAR");
 
-  const position = Blockly["Arduino"].valueToCode(
+  const position = arduinoGenerator.valueToCode(
     block,
     "POSITION",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
   return [
-    Blockly["Arduino"].getVariableName(variableId) +
+    arduinoGenerator.getVariableName(variableId) +
       "[zeroIndexAdjustNumber(" +
       position +
       ")]",
-    Blockly["Arduino"].ORDER_ATOMIC,
+    ArduinoOrder.ATOMIC,
   ];
 };
 
 const getListVariablePython = function (block: Block, defaultValue: string) {
   const variableId = block.getFieldValue("VAR");
 
-  const position = Blockly["Python"].valueToCode(
+  const position = pythonGenerator.valueToCode(
     block,
     "POSITION",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
-  const varName = Blockly["Python"].getVariableName(variableId);
+  const varName = pythonGenerator.getVariableName(variableId);
 
   return [
     `get_item_from_list(${varName}, ${position}, ${defaultValue})`,
-    Blockly["Python"].ORDER_ATOMIC,
+    PythonOrder.ATOMIC,
   ];
 };
 
 const setListVariablePython = function (block: Block, defaultValue: string) {
-  const position = Blockly["Python"].valueToCode(
+  const position = pythonGenerator.valueToCode(
     block,
     "POSITION",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
 
   const variableId = block.getFieldValue("VAR");
 
-  const value = Blockly["Python"].valueToCode(
+  const value = pythonGenerator.valueToCode(
     block,
     "VALUE",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
-  const varName = Blockly["Arduino"].getVariableName(variableId);
+  const varName = arduinoGenerator.getVariableName(variableId);
   return `set_item_in_list(${varName}, ${position}, ${value}, ${defaultValue})\n`;
 };
 
-Blockly["Arduino"]["create_list_number_block"] = function (block: Block) {
+arduinoGenerator["create_list_number_block"] = function (block: Block) {
   return initListVariableC(block, "double");
 };
 
-Blockly["Arduino"]["create_list_string_block"] = function (block: Block) {
+arduinoGenerator["create_list_string_block"] = function (block: Block) {
   return initListVariableC(block, "String");
 };
 
-Blockly["Arduino"]["create_list_boolean_block"] = function (block: Block) {
+arduinoGenerator["create_list_boolean_block"] = function (block: Block) {
   return initListVariableC(block, "boolean");
 };
 
-Blockly["Arduino"]["create_list_colour_block"] = function (block: Block) {
+arduinoGenerator["create_list_colour_block"] = function (block: Block) {
   return initListVariableC(block, "DevColor");
 };
 
-Blockly["Arduino"]["set_string_list_block"] = setListVariableC;
-Blockly["Arduino"]["set_boolean_list_block"] = setListVariableC;
-Blockly["Arduino"]["set_number_list_block"] = setListVariableC;
-Blockly["Arduino"]["set_colour_list_block"] = setListVariableC;
+arduinoGenerator["set_string_list_block"] = setListVariableC;
+arduinoGenerator["set_boolean_list_block"] = setListVariableC;
+arduinoGenerator["set_number_list_block"] = setListVariableC;
+arduinoGenerator["set_colour_list_block"] = setListVariableC;
 
-Blockly["Arduino"]["get_string_from_list"] = getListVariableC;
-Blockly["Arduino"]["get_boolean_from_list"] = getListVariableC;
-Blockly["Arduino"]["get_number_from_list"] = getListVariableC;
-Blockly["Arduino"]["get_colour_from_list"] = getListVariableC;
+arduinoGenerator["get_string_from_list"] = getListVariableC;
+arduinoGenerator["get_boolean_from_list"] = getListVariableC;
+arduinoGenerator["get_number_from_list"] = getListVariableC;
+arduinoGenerator["get_colour_from_list"] = getListVariableC;
 
-Blockly["Python"]["get_string_from_list"] = (block: Block) =>
+pythonGenerator["get_string_from_list"] = (block: Block) =>
   getListVariablePython(block, '""');
-Blockly["Python"]["get_boolean_from_list"] = (block: Block) =>
+pythonGenerator["get_boolean_from_list"] = (block: Block) =>
   getListVariablePython(block, "False");
-Blockly["Python"]["get_number_from_list"] = (block: Block) =>
+pythonGenerator["get_number_from_list"] = (block: Block) =>
   getListVariablePython(block, "-1");
-Blockly["Python"]["get_colour_from_list"] = (block: Block) =>
+pythonGenerator["get_colour_from_list"] = (block: Block) =>
   getListVariablePython(block, "DevColor(0,0,0)");
 
-Blockly["Python"]["set_string_list_block"] = (block: Block) =>
+pythonGenerator["set_string_list_block"] = (block: Block) =>
   setListVariablePython(block, '""');
-Blockly["Python"]["set_boolean_list_block"] = (block: Block) =>
+pythonGenerator["set_boolean_list_block"] = (block: Block) =>
   setListVariablePython(block, "False");
-Blockly["Python"]["set_number_list_block"] = (block: Block) =>
+pythonGenerator["set_number_list_block"] = (block: Block) =>
   setListVariablePython(block, "-1");
-Blockly["Python"]["set_colour_list_block"] = (block: Block) =>
+pythonGenerator["set_colour_list_block"] = (block: Block) =>
   setListVariablePython(block, "DevColor(0,0,0)");
 
-Blockly["Python"]["create_list_number_block"] = function (block: Block) {
-  Blockly["Python"].functionNames_[
+pythonGenerator["create_list_number_block"] = function (block: Block) {
+  pythonFunctions[
     "set_item_from_list"
   ] = `def set_item_in_list(lst, pos, value, fill=None):
     """
@@ -175,7 +178,7 @@ Blockly["Python"]["create_list_number_block"] = function (block: Block) {
     lst[idx] = value
 
 `;
-  Blockly["Python"].functionNames_[
+  pythonFunctions[
     "get_item_from_list"
   ] = `def get_item_from_list(lst, pos, default=None):
     """
@@ -190,10 +193,10 @@ Blockly["Python"]["create_list_number_block"] = function (block: Block) {
 `;
   return "";
 };
-Blockly["Python"]["create_list_string_block"] =
-  Blockly["Python"]["create_list_number_block"];
-Blockly["Python"]["create_list_boolean_block"] =
-  Blockly["Python"]["create_list_number_block"];
-Blockly["Python"]["create_list_colour_block"] =
-  Blockly["Python"]["create_list_number_block"];
+pythonGenerator["create_list_string_block"] =
+  pythonGenerator["create_list_number_block"];
+pythonGenerator["create_list_boolean_block"] =
+  pythonGenerator["create_list_number_block"];
+pythonGenerator["create_list_colour_block"] =
+  pythonGenerator["create_list_number_block"];
 

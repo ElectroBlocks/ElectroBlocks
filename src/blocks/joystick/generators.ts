@@ -1,21 +1,23 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
+import { arduinoFunctions, arduinoGenerator, arduinoLibraries, ArduinoOrder, arduinoSetupCode } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, pythonSetupCode } from "../../core/blockly/generators/python";
 
-Blockly["Python"]["joystick_setup"] = function (block) {
+pythonGenerator["joystick_setup"] = function (block) {
   var pinX = block.getFieldValue("PIN_X");
   var pinY = block.getFieldValue("PIN_Y");
   var pinButton = block.getFieldValue("PIN_BUTTON");
 
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "joystick"
   ] = `eb.config_joystick("${pinX}", "${pinY}", ${pinButton}) # Configures the joystick\n`;
   return "";
 };
 
-Blockly["Arduino"]["joystick_setup"] = function (block) {
+arduinoGenerator["joystick_setup"] = function (block) {
   var dropdown_pin_x = block.getFieldValue("PIN_X");
   var dropdown_pin_y = block.getFieldValue("PIN_Y");
   var dropdown_pin_button = block.getFieldValue("PIN_BUTTON");
-  Blockly["Arduino"].libraries_["joystick"] = `
+  arduinoLibraries["joystick"] = `
 #include <math.h>
 
 #define Y_PIN ${dropdown_pin_y}  
@@ -26,7 +28,7 @@ boolean internal_variable_isJoystickButtonPressed = false;
 boolean internal_variable_isJoyStickEngaged = false;
 int internal_variable_degrees = 0;
 `;
-  Blockly["Arduino"].functionNames_["joystick"] = `void setJoyStickValues() {
+  arduinoFunctions["joystick"] = `void setJoyStickValues() {
 
     int xRaw = analogRead(X_PIN);
     int yRaw = analogRead(Y_PIN);
@@ -52,7 +54,7 @@ int internal_variable_degrees = 0;
   internal_variable_isJoystickButtonPressed = btnPressed;
   
 }`;
-  Blockly["Arduino"].setupCode_["joystick"] = `
+  arduinoSetupCode["joystick"] = `
     pinMode(SW_PIN, INPUT);
     pinMode(Y_PIN, INPUT);
     pinMode(X_PIN, INPUT);
@@ -62,30 +64,30 @@ int internal_variable_degrees = 0;
   return "";
 };
 
-Blockly["Arduino"]["joystick_angle"] = function (block) {
-  return ["internal_variable_degrees", Blockly["Arduino"].ORDER_ATOMIC];
+arduinoGenerator["joystick_angle"] = function (block) {
+  return ["internal_variable_degrees", ArduinoOrder.ATOMIC];
 };
-Blockly["Python"]["joystick_angle"] = function (block) {
-  return ["eb.joystick_angle()", Blockly["Arduino"].ORDER_ATOMIC];
+pythonGenerator["joystick_angle"] = function (block) {
+  return ["eb.joystick_angle()", ArduinoOrder.ATOMIC,];
 };
-Blockly["Arduino"]["joystick_button"] = function (block) {
+arduinoGenerator["joystick_button"] = function (block) {
   return [
     "internal_variable_isJoystickButtonPressed",
-    Blockly["Arduino"].ORDER_ATOMIC,
+    ArduinoOrder.ATOMIC,,
   ];
 };
 
-Blockly["Python"]["joystick_button"] = function (block) {
-  return ["eb.is_joystick_button_pressed()", Blockly["Arduino"].ORDER_ATOMIC];
+pythonGenerator["joystick_button"] = function (block) {
+  return ["eb.is_joystick_button_pressed()", ArduinoOrder.ATOMIC];
 };
 
-Blockly["Arduino"]["joystick_engaged"] = function (block) {
+arduinoGenerator["joystick_engaged"] = function (block) {
   return [
     "internal_variable_isJoyStickEngaged",
-    Blockly["Arduino"].ORDER_ATOMIC,
+    ArduinoOrder.ATOMIC,
   ];
 };
 
-Blockly["Python"]["joystick_engaged"] = function (block) {
-  return ["eb.is_joystick_engaged()", Blockly["Arduino"].ORDER_ATOMIC];
+pythonGenerator["joystick_engaged"] = function (block) {
+  return ["eb.is_joystick_engaged()", ArduinoOrder.ATOMIC];
 };

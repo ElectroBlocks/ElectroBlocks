@@ -1,4 +1,5 @@
-import Blockly, { type WorkspaceSvg } from "blockly";
+import  { type WorkspaceSvg } from "blockly";
+import * as Blockly from "blockly";
 
 export const overrideTrashBlocks = (workspace) => {
   workspace.trashcan.flyout_.workspace_.addChangeListener(function (event) {

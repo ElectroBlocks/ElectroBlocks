@@ -1,6 +1,8 @@
 import Blockly, { type Block } from "blockly";
+import { arduinoGenerator, arduinoLibraries, ArduinoOrder, arduinoSetupCode } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, pythonSetupCode, PythonOrder } from "../../core/blockly/generators/python";
 
-Blockly["Python"]["stepper_motor_setup"] = function (block: Block) {
+pythonGenerator["stepper_motor_setup"] = function (block: Block) {
   const totalSteps = block.getFieldValue("TOTAL_STEPS");
   const speed = block.getFieldValue("SPEED");
 
@@ -8,7 +10,7 @@ Blockly["Python"]["stepper_motor_setup"] = function (block: Block) {
   const pin2 = block.getFieldValue("PIN_2");
   const pin3 = block.getFieldValue("PIN_3");
   const pin4 = block.getFieldValue("PIN_4");
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "stepper_motor_set_speed"
   ] = `eb.config_stepper_motor(${pin1}, ${pin2}, ${pin3}, ${pin4}, ${totalSteps}, ${speed})
 `;
@@ -16,7 +18,7 @@ Blockly["Python"]["stepper_motor_setup"] = function (block: Block) {
   return "";
 };
 
-Blockly["Arduino"]["stepper_motor_setup"] = function (block: Block) {
+arduinoGenerator["stepper_motor_setup"] = function (block: Block) {
   const totalSteps = block.getFieldValue("TOTAL_STEPS");
   const speed = block.getFieldValue("SPEED");
 
@@ -24,7 +26,7 @@ Blockly["Arduino"]["stepper_motor_setup"] = function (block: Block) {
   const pin2 = block.getFieldValue("PIN_2");
   const pin3 = block.getFieldValue("PIN_3");
   const pin4 = block.getFieldValue("PIN_4");
-  Blockly["Arduino"].libraries_["stepper_motor"] = `
+  arduinoLibraries["stepper_motor"] = `
 // Include the Stepper library for controlling stepper motors
 #include <Stepper.h>
 // Define the number of steps per revolution for the stepper motor
@@ -34,7 +36,7 @@ const int stepsPerRevolution = ${totalSteps};
 // Pins listed in motor phase (spin) order
 Stepper stepperMotor(stepsPerRevolution, ${pin1}, ${pin3}, ${pin2}, ${pin4});
   `;
-  Blockly["Arduino"].setupCode_[
+  arduinoSetupCode[
     "stepper_motor_set_speed"
   ] = `   // Set the speed of the stepper motor to defined/given speed in RPM.
    stepperMotor.setSpeed(${speed});\n`;
@@ -42,20 +44,20 @@ Stepper stepperMotor(stepsPerRevolution, ${pin1}, ${pin3}, ${pin2}, ${pin4});
   return "";
 };
 
-Blockly["Arduino"]["stepper_motor_move"] = function (block: Block) {
-  const steps = Blockly["Arduino"].valueToCode(
+arduinoGenerator["stepper_motor_move"] = function (block: Block) {
+  const steps = arduinoGenerator.valueToCode(
     block,
     "STEPS",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
   return `stepperMotor.step(${steps}); \n`;
 };
 
-Blockly["Python"]["stepper_motor_move"] = function (block: Block) {
-  const steps = Blockly["Python"].valueToCode(
+pythonGenerator["stepper_motor_move"] = function (block: Block) {
+  const steps = pythonGenerator.valueToCode(
     block,
     "STEPS",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
   return `eb.move_stepper_motor(${steps})
 `;

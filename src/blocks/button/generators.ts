@@ -1,10 +1,12 @@
 import Blockly, { type BlockSvg } from "blockly";
+import { arduinoGenerator, ArduinoOrder, arduinoSetupCode } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, PythonOrder, pythonSetupCode } from "../../core/blockly/generators/python";
 
-Blockly["Arduino"]["button_setup"] = function (block: BlockSvg) {
+arduinoGenerator["button_setup"] = function (block: BlockSvg) {
   const pin = block.getFieldValue("PIN");
   const inputType = "INPUT_PULLUP";
 
-  Blockly["Arduino"].setupCode_[
+  arduinoSetupCode[
     "btn_pin_" + pin
   ] = `   // button pin uses internal pull-up resistor.  LOW mean on and HIGH means off.
    pinMode(${pin}, ${inputType}); \n`;
@@ -12,31 +14,31 @@ Blockly["Arduino"]["button_setup"] = function (block: BlockSvg) {
   return "";
 };
 
-Blockly["Python"]["button_setup"] = function (block: BlockSvg) {
+pythonGenerator["button_setup"] = function (block: BlockSvg) {
   const pin = block.getFieldValue("PIN");
 
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "button_setup"
   ] = `eb.config_button(${pin}) # Set up button for pin ${pin}.\n`;
   return "";
 };
 
-Blockly["Python"]["is_button_pressed"] = function (block: BlockSvg) {
+pythonGenerator["is_button_pressed"] = function (block: BlockSvg) {
   const pin = block.getFieldValue("PIN");
 
-  return [`eb.is_button_pressed(${pin})`, Blockly["Python"].ORDER_ATOMIC];
+  return [`eb.is_button_pressed(${pin})`, PythonOrder.ATOMIC];
 };
 
-Blockly["Arduino"]["is_button_pressed"] = function (block: BlockSvg) {
+arduinoGenerator["is_button_pressed"] = function (block: BlockSvg) {
   const pin = block.getFieldValue("PIN");
-  return [`(digitalRead(${pin}) == LOW)`, Blockly["Arduino"].ORDER_ATOMIC];
+  return [`(digitalRead(${pin}) == LOW)`, ArduinoOrder.ATOMIC];
 };
 
 // This is a simulation only block
-Blockly["Arduino"]["release_button"] = function (block: BlockSvg) {
+arduinoGenerator["release_button"] = function (block: BlockSvg) {
   return "";
 };
 
-Blockly["Python"]["release_button"] = function (block: BlockSvg) {
+pythonGenerator["release_button"] = function (block: BlockSvg) {
   return "";
 };

@@ -1,4 +1,4 @@
-import Blockly, { type BlockSvg } from "blockly";
+import { FieldDropdown, type BlockSvg } from "blockly";
 import {
   type BlockData,
   type Input,
@@ -43,7 +43,7 @@ const getFieldValues = (block: BlockSvg): FieldValue[] => {
         )
         .map((field) => {
           let validOptions = undefined;
-          if (field instanceof Blockly.FieldDropdown) {
+          if (field instanceof FieldDropdown) {
             validOptions = field.getOptions().map(([name, value]) => {
               return {
                 name,
@@ -74,7 +74,7 @@ const getPins = (block: BlockSvg): ARDUINO_PINS[] => {
       })
       .reduce((prev, next) => {
         const pins = next.fieldRow
-          .filter((f) => f instanceof Blockly.FieldDropdown)
+          .filter((f) => f instanceof FieldDropdown)
           .filter((f) => f.name.includes("PIN"))
           .map((f) => f.getValue().toString());
         return [...prev, ...pins];

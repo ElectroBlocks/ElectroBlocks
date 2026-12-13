@@ -1,7 +1,9 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import type { Block } from "blockly";
+import { arduinoGenerator, arduinoLibraries, ArduinoOrder, arduinoSetupCode } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, pythonSetupCode } from "../../core/blockly/generators/python";
 
-Blockly["Python"]["motor_setup"] = function (block) {
+pythonGenerator["motor_setup"] = function (block) {
   const numberOfMotors = +block.getFieldValue("NUMBER_OF_COMPONENTS");
   const pinEn1 = block.getFieldValue("PIN_EN1");
   const pinIn1 = block.getFieldValue("PIN_IN1");
@@ -11,11 +13,11 @@ Blockly["Python"]["motor_setup"] = function (block) {
   const pinIn4 = block.getFieldValue("PIN_IN4");
 
   if (numberOfMotors == 1) {
-    Blockly["Python"].setupCode_[
+    pythonSetupCode[
       "motor"
     ] = `eb.config_motor(${pinEn1}, ${pinIn1}, ${pinIn2})\n`;
   } else {
-    Blockly["Python"].setupCode_[
+    pythonSetupCode[
       "motor"
     ] = `eb.config_motor(${pinEn1}, ${pinIn1}, ${pinIn2}, ${pinEn2}, ${pinIn3}, ${pinIn4})\n`;
   }
@@ -23,7 +25,7 @@ Blockly["Python"]["motor_setup"] = function (block) {
   return "";
 };
 
-Blockly["Arduino"]["motor_setup"] = function (block) {
+arduinoGenerator["motor_setup"] = function (block) {
   const numberOfMotors = +block.getFieldValue("NUMBER_OF_COMPONENTS");
   const pinEn1 = block.getFieldValue("PIN_EN1");
   const pinIn1 = block.getFieldValue("PIN_IN1");
@@ -46,7 +48,7 @@ typedef enum {
 const int motor1Pin1 = ${pinIn1};  // Control pin for motor direction 1
 const int motor1Pin2 = ${pinIn2};  // Control pin for motor direction 2
 const int enablePin1 = ${pinEn1}; // PWM pin to enable the motor1`;
-  Blockly["Arduino"].setupCode_["motor_setup"] = `
+  arduinoSetupCode["motor_setup"] = `
    // Configuring motor control pins
    pinMode(motor1Pin1, OUTPUT); // Set motor1Pin1 as output
    pinMode(motor1Pin2, OUTPUT);  // Set motor1Pin2 as output
@@ -59,7 +61,7 @@ const int enablePin1 = ${pinEn1}; // PWM pin to enable the motor1`;
 const int motor2Pin1 = ${pinIn3}; // Control pin for motor2 direction 1
 const int motor2Pin2 = ${pinIn4}; // Control pin for motor2 direction 2
 const int enablePin2 = ${pinEn2}; // PWM pin to enable the motor2`;
-    Blockly["Arduino"].setupCode_["motor_setup"] = `
+    arduinoSetupCode["motor_setup"] = `
    // Configuring motor control pins
    pinMode(motor1Pin1, OUTPUT); // Set motor1Pin1 as output
    pinMode(motor1Pin2, OUTPUT); // Set motor1Pin2 as output
@@ -109,26 +111,26 @@ void moveMotor(int motor, int speed, Direction direction) {
 }
 `;
 
-  Blockly["Arduino"].libraries_["motor_setup"] = motorSetupStart;
+  arduinoLibraries["motor_setup"] = motorSetupStart;
 
   return "";
 };
-Blockly["Arduino"]["stop_motor"] = function (block: Block) {
+arduinoGenerator["stop_motor"] = function (block: Block) {
   const motorNumber = block.getFieldValue("MOTOR");
   return `moveMotor(${motorNumber}, 0, STOP);\n`;
 };
 
-Blockly["Python"]["stop_motor"] = function (block: Block) {
+pythonGenerator["stop_motor"] = function (block: Block) {
   const motorNumber = block.getFieldValue("MOTOR");
   return `eb.stop_motor(${motorNumber})\n`;
 };
 
-Blockly["Python"]["move_motor"] = function (block: Block) {
+pythonGenerator["move_motor"] = function (block: Block) {
   const motorNumber = block.getFieldValue("MOTOR");
-  const speed = Blockly["Arduino"].valueToCode(
+  const speed = arduinoGenerator.valueToCode(
     block,
     "SPEED",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
   const direction = block.getFieldValue("DIRECTION").toLowerCase();
 
@@ -136,12 +138,12 @@ Blockly["Python"]["move_motor"] = function (block: Block) {
 `;
 };
 
-Blockly["Arduino"]["move_motor"] = function (block: Block) {
+arduinoGenerator["move_motor"] = function (block: Block) {
   const motorNumber = block.getFieldValue("MOTOR");
-  const speed = Blockly["Arduino"].valueToCode(
+  const speed = arduinoGenerator.valueToCode(
     block,
     "SPEED",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
   const direction = block.getFieldValue("DIRECTION").toUpperCase();
 

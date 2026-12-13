@@ -1,7 +1,9 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
+import { arduinoGenerator, arduinoLibraries, ArduinoOrder } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, PythonOrder } from "../../core/blockly/generators/python";
 // TODO REPLACE WITH THIS -> https://github.com/valmat/LedMatrix
 
-Blockly["Python"]["led_matrix_setup"] = function (block) {
+pythonGenerator["led_matrix_setup"] = function (block) {
   const dataPin = block.getFieldValue("PIN_DATA");
   const clkPin = block.getFieldValue("PIN_CLK");
   const csPin = block.getFieldValue("PIN_CS");
@@ -11,17 +13,17 @@ Blockly["Python"]["led_matrix_setup"] = function (block) {
     isBreadboard ? "True" : "False"
   })`;
 };
-Blockly["Arduino"]["led_matrix_setup"] = function (block) {
+arduinoGenerator["led_matrix_setup"] = function (block) {
   const dataPin = block.getFieldValue("PIN_DATA");
   const clkPin = block.getFieldValue("PIN_CLK");
   const csPin = block.getFieldValue("PIN_CS");
   const usingBreadboard = block.getFieldValue("BREADBOARD") === "TRUE";
 
-  Blockly["Arduino"].libraries_[
+  arduinoLibraries[
     "define_led_matrix"
   ] = `// This a wrapper library on LedControl that allows us to rotate for breadboards
 #include "LedMatrix.h";`;
-  Blockly["Arduino"].libraries_["ledObject"] = `
+  arduinoLibraries["ledObject"] = `
 LedMatrix lm(${dataPin}, ${clkPin}, ${csPin}, LedMatrix::R0, ${usingBreadboard});
 byte developer_ledmatrix_image[8] = {
     B00000000,
@@ -37,7 +39,7 @@ byte developer_ledmatrix_image[8] = {
   return "";
 };
 
-Blockly["Python"]["led_matrix_make_draw"] = function (block) {
+pythonGenerator["led_matrix_make_draw"] = function (block) {
   let code = "\neb.draw_led_matrix([\n";
   for (let i = 1; i <= 8; i += 1) {
     code += '\t"b';
@@ -51,7 +53,7 @@ Blockly["Python"]["led_matrix_make_draw"] = function (block) {
   code += "])\n\n";
   return code;
 };
-Blockly["Arduino"]["led_matrix_make_draw"] = function (block) {
+arduinoGenerator["led_matrix_make_draw"] = function (block) {
   let code = "\n";
   for (let i = 1; i <= 8; i += 1) {
     code += `developer_ledmatrix_image[${i - 1}] = B`;
@@ -67,16 +69,16 @@ Blockly["Arduino"]["led_matrix_make_draw"] = function (block) {
   return code;
 };
 
-Blockly["Python"]["led_matrix_turn_one_on_off"] = function (block) {
-  const row = Blockly["Arduino"].valueToCode(
+pythonGenerator["led_matrix_turn_one_on_off"] = function (block) {
+  const row = arduinoGenerator.valueToCode(
     block,
     "ROW",
-    Blockly["Arduino"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
-  let column = Blockly["Arduino"].valueToCode(
+  let column = arduinoGenerator.valueToCode(
     block,
     "COLUMN",
-    Blockly["Arduino"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
 
   const state = block.getFieldValue("STATE") === "ON";
@@ -86,17 +88,17 @@ Blockly["Python"]["led_matrix_turn_one_on_off"] = function (block) {
   }) \n`;
 };
 
-Blockly["Arduino"]["led_matrix_turn_one_on_off"] = function (block) {
+arduinoGenerator["led_matrix_turn_one_on_off"] = function (block) {
   // todo fix code with variables
-  const row = Blockly["Arduino"].valueToCode(
+  const row = arduinoGenerator.valueToCode(
     block,
     "ROW",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
-  let column = Blockly["Arduino"].valueToCode(
+  let column = arduinoGenerator.valueToCode(
     block,
     "COLUMN",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
   const state = block.getFieldValue("STATE") === "ON" ? "true" : "false";

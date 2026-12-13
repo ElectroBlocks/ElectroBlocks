@@ -1,4 +1,4 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 
 const registerCodeMenu = (workspace: Blockly.WorkspaceSvg) => {
   workspace.registerToolboxCategoryCallback("CODE", () => {

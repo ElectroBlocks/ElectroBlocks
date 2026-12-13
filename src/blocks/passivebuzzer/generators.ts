@@ -1,25 +1,27 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
+import { arduinoGenerator, ArduinoOrder, arduinoSetupCode } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, pythonSetupCode } from "../../core/blockly/generators/python";
 
-Blockly["Python"]["passive_buzzer_note"] = function (block) {
+pythonGenerator["passive_buzzer_note"] = function (block) {
   var tone = Number.isNaN(+block.getFieldValue("TONE"))
     ? block.getFieldValue("TONE")
     : +block.getFieldValue("TONE");
 
   var pin = block.getFieldValue("PIN");
   // This will not work because arduino only supports one tone
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "tone_" + pin
   ] = `eb.config_passive_buzzer(${pin})`;
 
   return `eb.play_passive_buzzer(${pin}, ${tone})
 `;
 };
-Blockly["Arduino"]["passive_buzzer_note"] = function (block) {
+arduinoGenerator["passive_buzzer_note"] = function (block) {
   var tone = Number.isNaN(+block.getFieldValue("TONE"))
     ? block.getFieldValue("TONE")
     : +block.getFieldValue("TONE");
   var pin = block.getFieldValue("PIN");
-  Blockly["Arduino"].setupCode_["tone_pin_" + pin] =
+  arduinoSetupCode["tone_pin_" + pin] =
     "\tpinMode(" + pin + ", OUTPUT); \n";
 
   if (tone === 0) {
@@ -29,15 +31,15 @@ Blockly["Arduino"]["passive_buzzer_note"] = function (block) {
   return `tone(${pin}, ${tone});\n`;
 };
 
-Blockly["Python"]["passive_buzzer_tone"] = function (block) {
-  var tone = Blockly["Arduino"].valueToCode(
+pythonGenerator["passive_buzzer_tone"] = function (block) {
+  var tone = arduinoGenerator.valueToCode(
     block,
     "TONE",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
   var pin = block.getFieldValue("PIN");
   // This will not work because arduino only supports one tone
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "tone_" + pin
   ] = `eb.config_passive_buzzer(${pin})`;
 
@@ -45,15 +47,15 @@ Blockly["Python"]["passive_buzzer_tone"] = function (block) {
 `;
 };
 
-Blockly["Arduino"]["passive_buzzer_tone"] = function (block) {
-  var rawTone = Blockly["Arduino"].valueToCode(
+arduinoGenerator["passive_buzzer_tone"] = function (block) {
+  var rawTone = arduinoGenerator.valueToCode(
     block,
     "TONE",
-    Blockly["Arduino"].ORDER_ATOMIC,
+    ArduinoOrder.ATOMIC,
   );
   var tone = Number.isNaN(+rawTone) ? rawTone : +rawTone;
   var pin = block.getFieldValue("PIN");
-  Blockly["Arduino"].setupCode_["tone_pin_" + pin] =
+  arduinoSetupCode["tone_pin_" + pin] =
     "\tpinMode(" + pin + ", OUTPUT); \n";
 
   if (tone === 0) {
@@ -63,8 +65,8 @@ Blockly["Arduino"]["passive_buzzer_tone"] = function (block) {
   return `tone(${pin}, ${tone});\n`;
 };
 
-Blockly["Arduino"]["passive_buzzer_simple"] =
-  Blockly["Arduino"]["passive_buzzer_note"];
+arduinoGenerator["passive_buzzer_simple"] =
+  arduinoGenerator["passive_buzzer_note"];
 
-Blockly["Python"]["passive_buzzer_simple"] =
-  Blockly["Python"]["passive_buzzer_note"];
+pythonGenerator["passive_buzzer_simple"] =
+  pythonGenerator["passive_buzzer_note"];

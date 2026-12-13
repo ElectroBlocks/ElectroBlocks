@@ -1,16 +1,17 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
+import { arduinoFunctions, arduinoGenerator, arduinoLibraries, ArduinoOrder, arduinoSetupCode } from "../../core/blockly/generators/arduino";
 
-Blockly["Arduino"]["neo_pixel_setup"] = function (block) {
+arduinoGenerator["neo_pixel_setup"] = function (block) {
   const numberOfLeds = block.getFieldValue("NUMBER_LEDS");
   const pin = block.getFieldValue("PIN");
 
-  Blockly["Arduino"].libraries_["define_neo_pixel"] =
+  arduinoLibraries["define_neo_pixel"] =
     "#include <Adafruit_NeoPixel.h>;\n" +
     "#ifdef __AVR__ \n" +
     "" +
     "\t#include <avr/power.h>; \n" +
     "#endif\n";
-  Blockly["Arduino"].libraries_["neo_pixel_setup"] =
+  arduinoLibraries["neo_pixel_setup"] =
     `double brightness = ${block.getFieldValue("BRIGHTNESS")}.0 / 20.0;\n\n` +
     "Adafruit_NeoPixel pixels = Adafruit_NeoPixel(" +
     numberOfLeds +
@@ -18,13 +19,13 @@ Blockly["Arduino"]["neo_pixel_setup"] = function (block) {
     pin +
     ", NEO_GRB + NEO_KHZ800);\n\n";
 
-  Blockly["Arduino"].setupCode_["neo_pixel"] = "\tpixels.begin();\n";
+  arduinoSetupCode["neo_pixel"] = "\tpixels.begin();\n";
 
   return "";
 };
 
-Blockly["Arduino"]["neo_pixel_set_color"] = function (block) {
-  Blockly["Arduino"].functionNames_["set_color"] =
+arduinoGenerator["neo_pixel_set_color"] = function (block) {
+  arduinoFunctions["set_color"] =
     "\n\nvoid setNeoPixelColor(double pos, RGB color) {\n" +
     "\tpos = pos <= 0 ? 0 : pos;\n" +
     "\tpos = pos >= 1 ? pos - 1 : pos;\n" +
@@ -32,16 +33,16 @@ Blockly["Arduino"]["neo_pixel_set_color"] = function (block) {
     "\tpixels.show();\n" +
     "}\n";
 
-  const color = Blockly["Arduino"].valueToCode(
+  const color = arduinoGenerator.valueToCode(
     block,
     "COLOR",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
-  const position = Blockly["Arduino"].valueToCode(
+  const position = arduinoGenerator.valueToCode(
     block,
     "POSITION",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
   return "\tsetNeoPixelColor(" + position + "," + color + ");\n";

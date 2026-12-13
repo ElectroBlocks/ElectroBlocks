@@ -1,4 +1,6 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
+import { arduinoGenerator, arduinoLibraries, ArduinoOrder } from "../../core/blockly/generators/arduino";
+import { pythonImports, pythonDefintions, pythonGenerator, PythonOrder } from "../../core/blockly/generators/python";
 
 function hexToRgb(hex) {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -12,10 +14,8 @@ function hexToRgb(hex) {
 }
 
 export function createColorStruct() {
-  if (!Blockly["Arduino"].libraries_) {
-    Blockly["Arduino"].libraries_ = {};
-  }
-  Blockly["Arduino"].libraries_["color_struct"] = `struct DevColor {
+  
+  arduinoLibraries["color_struct"] = `struct DevColor {
     double red;
     double green;
     double blue;
@@ -23,9 +23,9 @@ export function createColorStruct() {
 }
 
 export function createColorStructPy() {
-  Blockly["Python"].imports_["import_dataclass"] = `
+  pythonImports["import_dataclass"] = `
 from dataclasses import dataclass`;
-  Blockly["Python"].definitions_["color_struct"] = `  
+  pythonDefintions["color_struct"] = `  
 @dataclass
 class RGB:
   red: float
@@ -34,90 +34,90 @@ class RGB:
   `;
 }
 
-Blockly["Arduino"]["color_picker_custom"] = function (block) {
+arduinoGenerator["color_picker_custom"] = function (block) {
   const rgb = hexToRgb(block.getFieldValue("COLOR"));
   createColorStruct();
   return [
     "{ " + rgb.r + ", " + rgb.g + ", " + rgb.b + "}",
-    Blockly["Arduino"].ORDER_ATOMIC,
+    ArduinoOrder.ATOMIC,
   ];
 };
 
-Blockly["Python"]["color_picker_custom"] = function (block) {
+pythonGenerator["color_picker_custom"] = function (block) {
   const rgb = hexToRgb(block.getFieldValue("COLOR"));
   createColorStructPy();
   return [
     `RGB(${rgb.r}, ${rgb.g}, ${rgb.b})`,
-    Blockly["Python"].ORDER_ATOMIC,
+    PythonOrder.ATOMIC,
   ];
 };
 
 
 
-Blockly["Arduino"]["colour_random"] = function (block) {
+arduinoGenerator["colour_random"] = function (block) {
   createColorStruct();
   return [
     "{ random(0, 255), random(0, 255), random(0, 255)}",
-    Blockly["Arduino"].ORDER_ATOMIC,
+    ArduinoOrder.ATOMIC,
   ];
 };
 
-Blockly["Python"]["colour_random"] = function (block) {
+pythonGenerator["colour_random"] = function (block) {
   createColorStructPy();
 
-  Blockly["Python"].imports_["import_random"] = "import random";
+  pythonImports["import_random"] = "import random";
 
   return [
     "RGB(random.randint(0, 255), random.randint(0,255), random.randint(0,255))",
-    Blockly["Python"].ORDER_ATOMIC,
+    PythonOrder.ATOMIC,
   ];
 };
 
-Blockly["Arduino"]["colour_rgb"] = function (block) {
+arduinoGenerator["colour_rgb"] = function (block) {
   createColorStruct();
-  const red = Blockly["Arduino"].valueToCode(
+  const red = arduinoGenerator.valueToCode(
     block,
     "RED",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
-  const green = Blockly["Arduino"].valueToCode(
+  const green = arduinoGenerator.valueToCode(
     block,
     "GREEN",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
-  const blue = Blockly["Arduino"].valueToCode(
+  const blue = arduinoGenerator.valueToCode(
     block,
     "BLUE",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
   return [
     "{ " + red + ", " + green + ", " + blue + "}",
-    Blockly["Arduino"].ORDER_ATOMIC,
+    ArduinoOrder.ATOMIC,
   ];
 };
 
-Blockly["Python"]["colour_rgb"] = function (block) {
+pythonGenerator["colour_rgb"] = function (block) {
   createColorStructPy();
-  const red = Blockly["Python"].valueToCode(
+  const red = pythonGenerator.valueToCode(
     block,
     "RED",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
-  const green = Blockly["Python"].valueToCode(
+  const green = pythonGenerator.valueToCode(
     block,
     "GREEN",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
-  const blue = Blockly["Python"].valueToCode(
+  const blue = pythonGenerator.valueToCode(
     block,
     "BLUE",
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   );
   
   return [
     `RGB(${red}, ${green}, ${blue})`,
-    Blockly["Python"].ORDER_ATOMIC
+    PythonOrder.ATOMIC
   ];
 };
 

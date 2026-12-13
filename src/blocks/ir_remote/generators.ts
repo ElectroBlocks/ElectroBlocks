@@ -1,19 +1,21 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import type { Block } from "blockly";
+import { arduinoFunctions, arduinoGenerator, arduinoLibraries, ArduinoOrder, arduinoSetupCode } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, PythonOrder, pythonSetupCode } from "../../core/blockly/generators/python";
 
-Blockly["Arduino"]["ir_remote_setup"] = function (block: Block) {
+arduinoGenerator["ir_remote_setup"] = function (block: Block) {
   const pin = block.getFieldValue("PIN") || "2";
-  Blockly["Arduino"].libraries_[
+  arduinoLibraries[
     "define_ir_remote"
   ] = `#include <IRremote.hpp> // Include the IRremote library for infrared communication
 bool developer_ir_remote_found = false; // whether ir remote was pressed
 int developer_ir_remote_command = -1; // the button pressed by the ir remote
 `;
 
-  Blockly["Arduino"].setupCode_[
+  arduinoSetupCode[
     "setup_ir_remote"
   ] = `   IrReceiver.begin(${pin}, true); // \n`;
-  Blockly["Arduino"].functionNames_[
+  arduinoFunctions[
     "ir_remote_scan"
   ] = `void irRemoteLoopScan() {
   if (!IrReceiver.decode()) {
@@ -48,27 +50,27 @@ int developer_ir_remote_command = -1; // the button pressed by the ir remote
   return "";
 };
 
-Blockly["Arduino"]["ir_remote_has_code_receive"] = function () {
-  return ["developer_ir_remote_found", Blockly["Arduino"].ORDER_ATOMIC];
+arduinoGenerator["ir_remote_has_code_receive"] = function () {
+  return ["developer_ir_remote_found", ArduinoOrder.ATOMIC];
 };
 
-Blockly["Arduino"]["ir_remote_get_code"] = function () {
-  return ["developer_ir_remote_command", Blockly["Arduino"].ORDER_ATOMIC];
+arduinoGenerator["ir_remote_get_code"] = function () {
+  return ["developer_ir_remote_command", ArduinoOrder.ATOMIC];
 };
 
-Blockly["Python"]["ir_remote_setup"] = function (block: Block) {
+pythonGenerator["ir_remote_setup"] = function (block: Block) {
   const pin = block.getFieldValue("PIN") || "2";
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "ir"
   ] = `eb.config_ir_remote(${pin}) # IR Remote Config\n`;
 
   return "";
 };
 
-Blockly["Python"]["ir_remote_has_code_receive"] = function (block: Block) {
-  return ["eb.ir_remote_has_sensed_code()", Blockly["Python"].ORDER_ATOMIC];
+pythonGenerator["ir_remote_has_code_receive"] = function (block: Block) {
+  return ["eb.ir_remote_has_sensed_code()", PythonOrder.ATOMIC];
 };
 
-Blockly["Python"]["ir_remote_get_code"] = function (block: Block) {
-  return ["eb.ir_remote_get_code()", Blockly["Python"].ORDER_ATOMIC];
+pythonGenerator["ir_remote_get_code"] = function (block: Block) {
+  return ["eb.ir_remote_get_code()", PythonOrder.ATOMIC];
 };

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
-  import Blockly from "blockly";
+  import * as Blockly from "blockly";
 
   import frameStore, {
     isContinousModeStore,

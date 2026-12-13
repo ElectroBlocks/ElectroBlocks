@@ -1,31 +1,33 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import type { Block } from "blockly";
+import { arduinoGenerator, ArduinoOrder, arduinoSetupCode } from "../../core/blockly/generators/arduino";
+import { pythonGenerator, PythonOrder, pythonSetupCode } from "../../core/blockly/generators/python";
 
-Blockly["Arduino"]["analog_read_setup"] = function (block: Block) {
+arduinoGenerator["analog_read_setup"] = function (block: Block) {
   const pin = block.getFieldValue("PIN");
 
-  Blockly["Arduino"].setupCode_[
+  arduinoSetupCode[
     "analog_read" + pin
   ] = `   pinMode(${pin}, INPUT); // Configures defined pin as an input \n`;
 
   return "";
 };
 
-Blockly["Arduino"]["analog_read"] = function (block: Block) {
+arduinoGenerator["analog_read"] = function (block: Block) {
   const pin = block.getFieldValue("PIN");
 
-  return ["(double)analogRead(" + pin + ")", Blockly["Arduino"].ORDER_ATOMIC];
+  return ["(double)analogRead(" + pin + ")", ArduinoOrder.ATOMIC];
 };
 
-Blockly["Python"]["analog_read"] = function (block: Block) {
+pythonGenerator["analog_read"] = function (block: Block) {
   const pin = block.getFieldValue("PIN");
 
-  return ["eb.analog_read('" + pin + "')", Blockly["Python"].ORDER_ATOMIC];
+  return ["eb.analog_read('" + pin + "')", PythonOrder.ATOMIC];
 };
 
-Blockly["Python"]["analog_read_setup"] = function (block: Block) {
+pythonGenerator["analog_read_setup"] = function (block: Block) {
   const pin = block.getFieldValue("PIN");
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "analog_read_config" + pin
   ] = `eb.analog_read_config('${pin}') # Set up analog read for pin ${pin}.\n`;
 

@@ -1,7 +1,7 @@
 import updateForLoopText from "./actions/updateForLoopText";
 import type { WorkspaceSvg } from "blockly";
 import _ from "lodash";
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 
 import frameStore from "../../stores/frame.store";
 import { getArduinoCode, workspaceToXML } from "./helpers/workspace.helper";

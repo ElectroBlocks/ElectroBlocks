@@ -1,42 +1,44 @@
-import Blockly from 'blockly';
+import * as Blockly from 'blockly';
 import type { Block } from 'blockly';
+import { arduinoGenerator, arduinoLibraries, ArduinoOrder, arduinoSetupCode } from '../../core/blockly/generators/arduino';
+import { pythonSetupCode, pythonGenerator } from '../../core/blockly/generators/python';
 
 function servoSetup(pin) {
-  Blockly["Arduino"].libraries_["define_servo"] =
+  arduinoLibraries["define_servo"] =
     "#include <Servo.h> // Includes the Servo library for controlling servo motors";
-  Blockly["Arduino"].libraries_[
+  arduinoLibraries[
     "var_servo" + pin
   ] = `Servo servo_${pin}; // Creates a servo object`;
-  Blockly["Arduino"].setupCode_[
+  arduinoSetupCode[
     "setup_servo_" + pin
   ] = `   servo_${pin}.attach(${pin}); // Attaches the servo motor to defined pin
 `;
 }
 
 function servoSetupPython(pin) {
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "setup_servo_" + pin
   ] = `eb.config_servo(${pin}) # Configures the servo motor on pin ${pin}\n`;
 }
 
-Blockly["Python"]["rotate_servo"] = function (block: Block) {
+pythonGenerator["rotate_servo"] = function (block: Block) {
     const pin = block.getFieldValue("PIN");
-    const degrees = Blockly["Arduino"].valueToCode(
+    const degrees = arduinoGenerator.valueToCode(
       block,
       "DEGREE",
-      Blockly["Arduino"].ORDER_ATOMIC
+      ArduinoOrder.ATOMIC
     );
     servoSetupPython(pin);
 
     return `eb.move_servo(${pin}, ${degrees}) # Rotate servo position to ${degrees} degrees\n`;
 };
 
-Blockly["Arduino"]["rotate_servo"] = function (block: Block) {
+arduinoGenerator["rotate_servo"] = function (block: Block) {
   const pin = block.getFieldValue("PIN");
-  const degrees = Blockly["Arduino"].valueToCode(
+  const degrees = arduinoGenerator.valueToCode(
     block,
     "DEGREE",
-    Blockly["Arduino"].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
   servoSetup(pin);
 
@@ -51,26 +53,26 @@ Blockly["Arduino"]["rotate_servo"] = function (block: Block) {
   );
 };
 
-Blockly['Arduino']['servo_read_degrees'] = function(block: Block) {
+arduinoGenerator['servo_read_degrees'] = function(block: Block) {
   const pin = block.getFieldValue('PIN');
 
   servoSetup(pin);
-  return ['servo_' + pin + '.read()', Blockly['Arduino'].ORDER_ATOMIC];
+  return ['servo_' + pin + '.read()', ArduinoOrder.ATOMIC];
 };
 
-Blockly['Arduino']['servo_move_adafruit_tico'] = function(block: Block) {
+arduinoGenerator['servo_move_adafruit_tico'] = function(block: Block) {
   const pin = block.getFieldValue('PIN');
-  const degree = Blockly['Arduino'].valueToCode(
+  const degree = arduinoGenerator.valueToCode(
     block,
     'DEGREE',
-    Blockly['Arduino'].ORDER_ATOMIC
+    ArduinoOrder.ATOMIC
   );
 
-  Blockly['Arduino'].libraries_['servo_move_adafruit_'] =
+  arduinoLibraries['servo_move_adafruit_'] =
     '#include <Adafruit_TiCoServo.h>\n';
-  Blockly['Arduino'].libraries_['var_servo_adafruit_' + pin] =
+  arduinoLibraries['var_servo_adafruit_' + pin] =
     'Adafruit_TiCoServo servo_adafruit' + pin + ';\n';
-  Blockly['Arduino'].setupCode_['setup_servo_adafruit' + pin] =
+  arduinoSetupCode['setup_servo_adafruit' + pin] =
     '\tservo_adafruit' + pin + '.attach(' + pin + ');\n';
 
   return 'servo_adafruit' + pin + '.write(' + degree + ');\n';

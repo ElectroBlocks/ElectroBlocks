@@ -1,38 +1,40 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import type { Block } from "blockly";
+import { arduinoFunctions, arduinoGenerator, ArduinoOrder } from "../../core/blockly/generators/arduino";
+import { pythonFunctions, pythonGenerator } from "../../core/blockly/generators/python";
 
-Blockly["Python"]["procedures_defreturn"] = function (block: Block | any) {
+pythonGenerator["procedures_defreturn"] = function (block: Block | any) {
   // Define a procedure with a return value.
-  const funcName = Blockly["Python"].variableDB_.getName(
-    block.getFieldValue("NAME")
+  const funcName = pythonGenerator.nameDB_.getDistinctName(
+    block.getFieldValue("NAME"), "PROCEDURE"
   );
-  const branch = Blockly["Python"].statementToCode(block, "STACK");
+  const branch = pythonGenerator.statementToCode(block, "STACK");
 
   let code = `def ${funcName}():
 ${branch}
 `;
-  code = Blockly["Python"].scrub_(block, code);
+  code = pythonGenerator.scrub_(block, code);
   // Add % so as not to collide with helper functions in definitions list.
-  Blockly["Python"].functionNames_["%" + funcName] = code;
+  pythonFunctions["%" + funcName] = code;
   return null;
 };
 
-Blockly["Arduino"]["procedures_defreturn"] = function (block: Block | any) {
+arduinoGenerator["procedures_defreturn"] = function (block: Block | any) {
   // Define a procedure with a return value.
-  const funcName = Blockly["Arduino"].variableDB_.getName(
-    block.getFieldValue("NAME")
+  const funcName = arduinoGenerator.nameDB_.getDistinctName(
+    block.getFieldValue("NAME"), "PROCEDURE"
   );
-  const branch = Blockly["Arduino"].statementToCode(block, "STACK");
+  const branch = arduinoGenerator.statementToCode(block, "STACK");
   const returnType = block.getFieldValue("RETURN TYPE") || "void";
 
   let returnValue =
-    Blockly["Arduino"].valueToCode(
+    arduinoGenerator.valueToCode(
       block,
       "RETURN",
-      Blockly["Arduino"].ORDER_NONE
+      ArduinoOrder.NONE
     ) || "";
   if (returnValue) {
-    returnValue = Blockly["Arduino"].INDENT + "return " + returnValue + ";\n";
+    returnValue = "   return " + returnValue + ";\n";
   }
 
   let code =
@@ -43,9 +45,9 @@ Blockly["Arduino"]["procedures_defreturn"] = function (block: Block | any) {
     branch +
     returnValue +
     "}";
-  code = Blockly["Arduino"].scrub_(block, code);
+  code = arduinoGenerator.scrub_(block, code);
   // Add % so as not to collide with helper functions in definitions list.
-  Blockly["Arduino"].functionNames_["%" + funcName] = code;
+  arduinoFunctions["%" + funcName] = code;
   return null;
 };
 
@@ -64,16 +66,16 @@ function translateType(type) {
   }
 }
 
-Blockly["Arduino"]["procedures_defnoreturn"] =
-  Blockly["Arduino"]["procedures_defreturn"];
+arduinoGenerator["procedures_defnoreturn"] =
+  arduinoGenerator["procedures_defreturn"];
 
-Blockly["Python"]["procedures_defnoreturn"] =
-  Blockly["Python"]["procedures_defreturn"];
+pythonGenerator["procedures_defnoreturn"] =
+  pythonGenerator["procedures_defreturn"];
 
-Blockly["Arduino"]["procedures_callnoreturn"] = function (block: Block | any) {
+arduinoGenerator["procedures_callnoreturn"] = function (block: Block | any) {
   // Call a procedure with no return value.
-  const funcName = Blockly["Arduino"].variableDB_.getName(
-    block.getFieldValue("NAME")
+  const funcName = arduinoGenerator.nameDB_.getDistinctName(
+    block.getFieldValue("NAME"), "PROCEDURE"
   );
 
   console.log(funcName, "funcName");
@@ -81,10 +83,10 @@ Blockly["Arduino"]["procedures_callnoreturn"] = function (block: Block | any) {
   return funcName + "();\n";
 };
 
-Blockly["Python"]["procedures_callnoreturn"] = function (block: Block | any) {
+pythonGenerator["procedures_callnoreturn"] = function (block: Block | any) {
   // Call a procedure with no return value.
-  const funcName = Blockly["Arduino"].variableDB_.getName(
-    block.getFieldValue("NAME")
+  const funcName = arduinoGenerator.nameDB_.getDistinctName(
+    block.getFieldValue("NAME"), "PROCEDURE"
   );
 
   return funcName + "()\n";

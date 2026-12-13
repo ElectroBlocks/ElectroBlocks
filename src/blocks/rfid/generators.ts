@@ -1,19 +1,21 @@
-import Blockly from 'blockly';
+import * as Blockly from 'blockly';
+import { arduinoFunctions, arduinoGenerator, arduinoLibraries, ArduinoOrder, arduinoSetupCode } from '../../core/blockly/generators/arduino';
+import { pythonGenerator, pythonSetupCode, PythonOrder } from '../../core/blockly/generators/python';
 
-Blockly["Arduino"]["rfid_scan"] = function () {
-  return ["isRFIDAvailable()", Blockly["Arduino"].ORDER_ATOMIC];
+arduinoGenerator["rfid_scan"] = function () {
+  return ["isRFIDAvailable()", ArduinoOrder.ATOMIC];
 };
 
-Blockly["Arduino"]["rfid_tag"] = function () {
-  return ["getTagNumber()", Blockly["Arduino"].ORDER_ATOMIC];
+arduinoGenerator["rfid_tag"] = function () {
+  return ["getTagNumber()", ArduinoOrder.ATOMIC];
 };
 
-Blockly["Arduino"]["rfid_setup"] = function (block) {
+arduinoGenerator["rfid_setup"] = function (block) {
   const txPin = block.getFieldValue("PIN_TX");
   const rxPin = block.getFieldValue("PIN_RX");
-  Blockly["Arduino"].libraries_["SoftwareSerial"] =
+  arduinoLibraries["SoftwareSerial"] =
     "#include <SoftwareSerial.h>\n";
-  Blockly["Arduino"].libraries_[
+  arduinoLibraries[
     "define_rfid"
   ] = `// Plug the RFID reader's TX wire into pin ${txPin}.
 // This pin RECEIVES data from the RFID reader.
@@ -24,9 +26,9 @@ String cardCache = "";
 bool hasFrame = false;
 bool rfidSensedEver = false;
 `;
-  Blockly["Arduino"].setupCode_["setup_rfid"] = `   rfidSerial.begin(9600);\n`;
+  arduinoSetupCode["setup_rfid"] = `   rfidSerial.begin(9600);\n`;
 
-  Blockly["Arduino"].functionNames_["rfid"] = `
+  arduinoFunctions["rfid"] = `
 // --- Internal helper: read one complete frame ---
 bool readRFIDFrame(String& tagHex) {
   // 1) Purge old/stale bytes until quiet (~30ms)
@@ -114,20 +116,20 @@ bool hasRFIDSensed() {
   return "";
 };
 
-Blockly["Python"]["rfid_setup"] = function (block) {
+pythonGenerator["rfid_setup"] = function (block) {
   const txPin = block.getFieldValue("PIN_TX");
   const rxPin = block.getFieldValue("PIN_RX");
 
-  Blockly["Python"].setupCode_[
+  pythonSetupCode[
     "rfid"
   ] = `eb.config_rfid(${rxPin}, ${txPin}) # Setup RFID Sensor. Recieve Pin = ${rxPin} Transmit Pn = ${txPin}\n`;
 
   return "";
 };
-Blockly["Python"]["rfid_scan"] = function () {
-  return ["eb.rfid_sensed_card()", Blockly["Python"].ORDER_ATOMIC];
+pythonGenerator["rfid_scan"] = function () {
+  return ["eb.rfid_sensed_card()", PythonOrder.ATOMIC];
 };
-Blockly["Python"]["rfid_tag"] = function () {
-  return ["eb.rfid_tag_number()", Blockly["Python"].ORDER_ATOMIC];
+pythonGenerator["rfid_tag"] = function () {
+  return ["eb.rfid_tag_number()", PythonOrder.ATOMIC];
 };
 

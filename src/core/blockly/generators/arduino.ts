@@ -1,12 +1,57 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import _ from "lodash";
 import { getBlockByType } from "../helpers/block.helper";
+import { getWorkspace } from "../helpers/workspace.helper";
 
 /**
  * Arduino code generator.
  * @type !Blockly.Generator
  */
-Blockly["Arduino"] = new Blockly.Generator("Arduino");
+export let arduinoGenerator = new Blockly.CodeGenerator("Arduino");
+export let arduinoSetupCode: {[key: string] : string} = {};
+export let arduinoLibraries: {[key: string] : string} = {};
+export let arduinoFunctions: {[key: string] : string} = {};
+export let arduinoListVariables: {[key: string] : string} = {};
+
+export enum ArduinoOrder {
+  ATOMIC = 0,             // 0 "" ...
+  CLONE = 1,              // clone
+  NEW = 1,                // new
+  MEMBER = 2.1,           // []
+  FUNCTION_CALL = 2.2,    // ()
+  POWER = 3,              // **
+  INCREMENT = 4,          // ++
+  DECREMENT = 4,          // --
+  BITWISE_NOT = 4,        // ~
+  CAST = 4,               // (int) (float) (string) (array) ...
+  SUPPRESS_ERROR = 4,     // @
+  INSTANCEOF = 5,         // instanceof
+  LOGICAL_NOT = 6,        // !
+  UNARY_PLUS = 7.1,       // +
+  UNARY_NEGATION = 7.2,   // -
+  MULTIPLICATION = 8.1,   // *
+  DIVISION = 8.2,         // /
+  MODULUS = 8.3,          // %
+  ADDITION = 9.1,         // +
+  SUBTRACTION = 9.2,      // -
+  STRING_CONCAT = 9.3,    // .
+  BITWISE_SHIFT = 10,     // << >>
+  RELATIONAL = 11,        // < <= > >=
+  EQUALITY = 12,          // == != === !== <> <=>
+  REFERENCE = 13,         // &
+  BITWISE_AND = 13,       // &
+  BITWISE_XOR = 14,       // ^
+  BITWISE_OR = 15,        // |
+  LOGICAL_AND = 16,       // &&
+  LOGICAL_OR = 17,        // ||
+  IF_NULL = 18,           // ??
+  CONDITIONAL = 19,       // ?:
+  ASSIGNMENT = 20,        // = += -= *= /= %= <<= >>= ...
+  LOGICAL_AND_WEAK = 21,  // and
+  LOGICAL_XOR = 22,       // xor
+  LOGICAL_OR_WEAK = 23,   // or
+  NONE = 99,              // (...)
+}
 
 /**
  * List of illegal variable names.
@@ -15,171 +60,113 @@ Blockly["Arduino"] = new Blockly.Generator("Arduino");
  * accidentally clobbering a built-in object or function.
  * @private
  */
-Blockly["Arduino"].addReservedWords(
+arduinoGenerator.addReservedWords(
   // http://arduino.cc/en/Reference/HomePage
   "setup,loop,if,else,for,switch,case,while," +
     "do,break,continue,return,goto,define,include," +
     "HIGH,LOW,INPUT,OUTPUT,INPUT_PULLUP,true,false," +
     "interger, constants,floating,point,void,bookean,char," +
     "unsigned,byte,int,word,long,float,double,string,String,array," +
-    "static, volatile,const,sizeof,pinMode,digitalWrite,digitalRead," +
+    "static, volatile,const,sizeof,pinMODULUSe,digitalWrite,digitalRead," +
     "analogReference,analogRead,analogWrite,tone,noTone,shiftOut,shitIn," +
     "pulseIn,millis,micros,delay,delayMicroseconds,min,max,abs,constrain," +
     "map,pow,sqrt,sin,cos,tan,randomSeed,random,lowByte,highByte,bitRead," +
     "bitWrite,bitSet,bitClear,ultraSonicDistance,parseDouble,setNeoPixelColor," +
-    "bit,attachInterrupt,detachInterrupt,interrupts,noInterrupts",
-  "short",
-  "isBtnPressed"
+    "bit,attachInterrupt,detachInterrupt,interrupts,noInterrupts,short,isBtnPressed",
 );
 
-/**
- * Order of operation ENUMs.
- *
- */
-Blockly["Arduino"].ORDER_ATOMIC = 0; // 0 "" ...
-Blockly["Arduino"].ORDER_UNARY_POSTFIX = 1; // expr++ expr-- () [] .
-Blockly["Arduino"].ORDER_UNARY_PREFIX = 2; // -expr !expr ~expr ++expr --expr
-Blockly["Arduino"].ORDER_MULTIPLICATIVE = 3; // * / % ~/
-Blockly["Arduino"].ORDER_ADDITIVE = 4; // + -
-Blockly["Arduino"].ORDER_LOGICAL_NOT = 4.4; // !
-Blockly["Arduino"].ORDER_SHIFT = 5; // << >>
-Blockly["Arduino"].ORDER_MODULUS = 5.3; // %
-Blockly["Arduino"].ORDER_RELATIONAL = 6; // is is! >= > <= <
-Blockly["Arduino"].ORDER_EQUALITY = 7; // === !== === !==
-Blockly["Arduino"].ORDER_BITWISE_AND = 8; // &
-Blockly["Arduino"].ORDER_BITWISE_XOR = 9; // ^
-Blockly["Arduino"].ORDER_BITWISE_OR = 10; // |
-Blockly["Arduino"].ORDER_LOGICAL_AND = 11; // &&
-Blockly["Arduino"].ORDER_LOGICAL_OR = 12; // ||
-Blockly["Arduino"].ORDER_CONDITIONAL = 13; // expr ? expr : expr
-Blockly["Arduino"].ORDER_ASSIGNMENT = 14; // = *= /= ~/= %= += -= <<= >>= &= ^= |=
-Blockly["Arduino"].ORDER_COMMA = 18; // ,
-Blockly["Arduino"].ORDER_NONE = 99; // (...)
 
 /**
  * Initialise the database of variable names.
  * @param {!Blockly.Workspace} workspace Workspace to generate code from.
  */
-Blockly["Arduino"].init = function (workspace) {
-  if (!this.nameDB_) {
-    this.nameDB_ = new Blockly.Names(this.RESERVED_WORDS_);
-  } else {
-    this.nameDB_.reset();
-  }
+// So everything will have to be stored in definitions_
 
-  this.nameDB_.setVariableMap(workspace.getVariableMap());
-  this.nameDB_.populateVariables(workspace);
-  this.nameDB_.populateProcedures(workspace);
-
-  // Create a dictionary of definitions to be printed before the code.
-  Blockly["Arduino"].libraries_ = Object.create(null);
-
-  // creates a list of code to be setup before the setup block
-  Blockly["Arduino"].setupCode_ = Object.create(null);
-  Blockly["Arduino"].information_ = Object.create(null);
-
-  // Create a dictionary mapping desired function names in definitions_
-  // to actual function names (to avoid collisions with user functions).
-  Blockly["Arduino"].functionNames_ = Object.create(null);
-
-  Blockly["Arduino"].variablesInitCode_ = "";
-
-  if (!Blockly["Arduino"].variableDB_) {
-    Blockly["Arduino"].variableDB_ = new Blockly.Names(
-      Blockly["Arduino"].RESERVED_WORDS_
-    );
-  } else {
-    Blockly["Arduino"].variableDB_.reset();
-  }
-
-  Blockly["Arduino"].variableDB_.setVariableMap(workspace.getVariableMap());
-
-  // We don't have developer variables for now
-  // // Add developer variables (not created or named by the user).
-  // var devVarList = Blockly.Variables.allDeveloperVariables(workspace);
-  // for (var i = 0; i < devVarList.length; i++) {
-  //     defvars.push(Blockly['Arduino'].variableDB_.getName(devVarList[i],
-  //         Blockly.Names.DEVELOPER_VARIABLE_TYPE));
-  // }
-
-  const doubleVariables = workspace.getVariablesOfType("Number");
+function getArduinoVariables()
+{
+  const variableMap = getWorkspace().getVariableMap();
+  const doubleVariables = variableMap.getVariablesOfType("double");
   let i = 0;
   let variableCode = "";
   for (i = 0; i < doubleVariables.length; i += 1) {
     variableCode +=
       "double " +
-      Blockly["Arduino"].getVariableName(doubleVariables[i].getId()) +
+      arduinoGenerator.getVariableName(doubleVariables[i].getId()) +
       " = 0; \n\n";
   }
 
-  const stringVariables = workspace.getVariablesOfType("String");
+  const stringVariables = variableMap.getVariablesOfType("String");
   for (i = 0; i < stringVariables.length; i += 1) {
     variableCode +=
       "String " +
-      Blockly["Arduino"].getVariableName(stringVariables[i].getId()) +
+      arduinoGenerator.getVariableName(stringVariables[i].getId()) +
       ' = ""; \n\n';
   }
 
-  const booleanVariables = workspace.getVariablesOfType("Boolean");
+  const booleanVariables = variableMap.getVariablesOfType("Boolean");
   for (i = 0; i < booleanVariables.length; i += 1) {
     variableCode +=
       "boolean " +
-      Blockly["Arduino"].getVariableName(booleanVariables[i].getId()) +
+      arduinoGenerator.getVariableName(booleanVariables[i].getId()) +
       " = false; \n\n";
   }
 
-  const colourVariables = workspace.getVariablesOfType("Colour");
+  const colourVariables = variableMap.getVariablesOfType("Color");
   for (i = 0; i < colourVariables.length; i += 1) {
     variableCode +=
       "struct DevColor " +
-      Blockly["Arduino"].getVariableName(colourVariables[i].getId()) +
+      arduinoGenerator.getVariableName(colourVariables[i].getId()) +
       " = {0, 0, 0}; \n\n";
   }
 
-  Blockly["Arduino"].variablesInitCode_ = variableCode;
-};
+  for (let variableId in arduinoListVariables) {
+      variableCode += arduinoListVariables[variableId];
+  }
+  
+  return variableCode;
+}
 
 /**
  * Prepend the generated code with the variable definitions.
  * @param {string} code Generated code.
  * @return {string} Completed code.
  */
-Blockly["Arduino"].finish = function (code) {
+arduinoGenerator.finish = function (code) {
   let libraryCode = "";
   let functionsCode = "";
   let devVariables = "";
 
-  for (const key in Blockly["Arduino"].libraries_) {
-    libraryCode += Blockly["Arduino"].libraries_[key] + "\n";
+  for (const key in arduinoLibraries) {
+    libraryCode += arduinoLibraries[key] + "\n";
   }
 
-  for (const key in Blockly["Arduino"].functionNames_) {
-    functionsCode += Blockly["Arduino"].functionNames_[key] + "\n";
+  for (const key in arduinoGenerator.provideFunction_) {
+    functionsCode += arduinoGenerator.provideFunction_[key] + "\n";
   }
 
-  if (!_.isEmpty(Blockly["Arduino"].setupCode_["bluetooth_setup"])) {
+  if (!_.isEmpty(arduinoLibraries["bluetooth_setup"])) {
     devVariables += 'String bluetoothMessageDEV = ""; \n';
   }
 
-  if (!_.isEmpty(Blockly["Arduino"].setupCode_["serial_begin"])) {
+  if (!_.isEmpty(arduinoLibraries["serial_begin"])) {
     devVariables += 'String serialMessageDEV = ""; \n';
   }
 
-  if (!_.isEmpty(Blockly["Arduino"].functionNames_["double_to_string_debug"])) {
+  if (!_.isEmpty(arduinoFunctions["double_to_string_debug"])) {
     devVariables += "boolean stopDebugging = false; \n";
   }
 
   let setupCode = "";
   let setupCodeFunctionText = "";
 
-  for (const key in Blockly["Arduino"].setupCode_) {
-    setupCodeFunctionText += Blockly["Arduino"].setupCode_[key] || "";
+  for (const key in arduinoLibraries) {
+    setupCodeFunctionText += arduinoLibraries[key] || "";
   }
 
   // If the setup block does not exist and the setup function is still required.
   if (
     getBlockByType("arduino_setup") === undefined &&
-    !_.isEmpty(Blockly["Arduino"].setupCode_)
+    !_.isEmpty(arduinoLibraries)
   ) {
     setupCode =
       "\n// Initialise the program settings and configurations" +
@@ -190,7 +177,7 @@ Blockly["Arduino"].finish = function (code) {
   // If setup block does not exist an empty setup function is required for things to compile
   else if (
     getBlockByType("arduino_setup") === undefined &&
-    _.isEmpty(Blockly["Arduino"].setupCode_)
+    _.isEmpty(arduinoLibraries)
   ) {
     setupCode =
       "\n// Initialise the program settings and configurations" +
@@ -201,7 +188,7 @@ Blockly["Arduino"].finish = function (code) {
     devVariables +
     libraryCode +
     "\n" +
-    Blockly["Arduino"].variablesInitCode_ +
+    getArduinoVariables() +
     "\n" +
     setupCode +
     "\n" +
@@ -212,108 +199,11 @@ Blockly["Arduino"].finish = function (code) {
   // This is so that setup functions need to run are there
   // This only happens when the setup block is in place
   code = code.replace("__REPLACE_WITH_SETUP_CODE", setupCodeFunctionText);
-
-  // Clean up temporary data.
-  delete Blockly["Arduino"].definitions_;
-  delete Blockly["Arduino"].functionNames_;
-  delete Blockly["Arduino"].variablesInitCode_;
-  delete Blockly["Arduino"].libraries_;
-  Blockly["Arduino"].variableDB_.reset();
-
+  arduinoLibraries = {};
+  arduinoSetupCode = {};
+  arduinoFunctions = {};
+  arduinoListVariables = {};
   return code;
 };
 
-/**
- * Naked values are top-level blocks with outputs that aren't plugged into
- * anything.  A trailing semicolon is needed to make this legal.
- * @param {string} line Line of generated code.
- * @return {string} Legal line of code.
- */
-Blockly["Arduino"].scrubNakedValue = function (line) {
-  return line + ";\n";
-};
 
-/**
- * Encode a string as a properly escaped Arduino string, complete with
- * quotes.
- * @param {string} string Text to encode.
- * @return {string} Arduino string.
- * @private
- */
-Blockly["Arduino"].quote_ = function (string) {
-  // Can't use goog.string.quote since Google's style guide recommends
-  // JS string literals use single quotes.
-  string = string
-    .replace(/\\/g, "\\\\")
-    .replace(/\n/g, "\\\n")
-    .replace(/'/g, "\\'");
-  return '"' + string + '"';
-};
-
-/**
- * Common tasks for generating Arduino from blocks.
- * Handles comments for the specified block and any connected value blocks.
- * Calls any statements following this block.
- * @param {!Blockly.Block} block The current block.
- * @param {string} code The Arduino code created for this block.
- * @param {boolean=} opt_thisOnly True to generate code for only this statement.
- * @return {string} Arduino code with comments and subsequent blocks added.
- * @private
- */
-Blockly["Arduino"].scrub_ = function (block, code) {
-  let commentCode = "";
-
-  // Only collect comments for blocks that aren't inline.
-  // Do not collect comments for setup blocks
-  if (
-    (!block.outputConnection || !block.outputConnection.targetConnection) &&
-    block.nextConnection !== null
-  ) {
-    // Collect comment for this block.
-    let comment =
-      [
-        "release_button",
-        "led",
-        "delay_block",
-        "set_color_led",
-        "set_simple_color_led",
-        "rotate_servo",
-      ].includes(block.type) == false
-        ? block.getCommentText()
-        : null;
-    //@ts-ignore
-    comment = comment
-      ? (Blockly.utils as any).string.wrap(
-          comment,
-          Blockly["Arduino"].COMMENT_WRAP - 3
-        )
-      : null;
-    if (comment) {
-      if (block.getProcedureDef) {
-        // Use a comment block for function comments.
-        commentCode +=
-          "/**\n" +
-          Blockly["Arduino"].prefixLines(comment + "\n", " * ") +
-          " */\n";
-      } else {
-        commentCode += Blockly["Arduino"].prefixLines(comment + "\n", "// ");
-      }
-    }
-    // Collect comments for all value arguments.
-    // Don't collect comments for nested statements.
-    for (let i = 0; i < block.inputList.length; i++) {
-      if (block.inputList[i].type === Blockly.INPUT_VALUE) {
-        const childBlock = block.inputList[i].connection.targetBlock();
-        if (childBlock) {
-          const comment = Blockly["Arduino"].allNestedComments(childBlock);
-          if (comment) {
-            commentCode += Blockly["Arduino"].prefixLines(comment, "// ");
-          }
-        }
-      }
-    }
-  }
-  const nextBlock = block.nextConnection && block.nextConnection.targetBlock();
-  const nextCode = Blockly["Arduino"].blockToCode(nextBlock);
-  return code + nextCode;
-};
