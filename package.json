@@ -13,6 +13,7 @@
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
   },
   "devDependencies": {
+    "@blockly/field-colour": "^13.5.1",
     "@duinoapp/upload-multitool": "^0.0.3",
     "@mdi/js": "^7.4.47",
     "@rollup/plugin-commonjs": "^25.0.7",

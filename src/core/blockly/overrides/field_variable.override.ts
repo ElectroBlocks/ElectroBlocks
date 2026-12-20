@@ -1,11 +1,12 @@
 import * as Blockly from "blockly";
+import { getWorkspace } from "../helpers/workspace.helper";
 
 Blockly.FieldVariable.prototype.initModel = function () {
   if (this.variable) {
     return; // Initialization already happened.
   }
   this.workspace_ = this.sourceBlock_.workspace;
-  const variables = Blockly.getMainWorkspace().getVariablesOfType(
+  const variables = getWorkspace().getVariableMap().getVariablesOfType(
     this.defaultType
   );
   let variableId = null;
@@ -40,20 +41,17 @@ Blockly.FieldVariable.dropdownCreate = function () {
     return;
   }
   const name = this.getText();
-  let workspace = null;
-  if (this.getSourceBlock()) {
-    workspace = this.getSourceBlock().workspace;
-  }
+  let workspace = getWorkspace();
+ 
 
-  let variableModelList = [];
+  let variableModelList: Blockly.IVariableModel<Blockly.IVariableState>[] = [];
   if (workspace && (this as any).showOnlyVariableAssigned === false) {
-    const variableTypes = workspace.getVariableTypes().filter((x) => x !== "");
     // Get a copy of the list, so that adding rename and new variable options
     // doesn't modify the workspace's list.
-    const variables = workspace.getVariablesOfType(this.getVariable().type);
+    const variables = workspace.getVariableMap().getVariablesOfType(this.getVariable().getType());
     variableModelList = variableModelList.concat(variables);
 
-    variableModelList.sort(Blockly.VariableModel.compareByName);
+    variableModelList.sort((a, b) => a.getName().localeCompare(b.getName()));
   }
 
   if (workspace && (this as any).showOnlyVariableAssigned !== false) {

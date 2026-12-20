@@ -3,6 +3,8 @@ import * as Blockly from "blockly";
 import { arduinoLoopBlockShowLoopForeverText } from "./arduino_loop_block.helper";
 import { getAllBlocks } from "./block.helper";
 import { deleteVariable, getAllVariables } from "./variable.helper";
+import { arduinoGenerator } from "../generators/arduino";
+import { pythonGenerator } from "../generators/python";
 
 
 export const getWorkspace = () => {
@@ -20,7 +22,11 @@ export const updateToolbox = (toolbox: string) => {
 };
 
 export const getArduinoCode = (lang: string) => {
-  return Blockly[lang].workspaceToCode(getWorkspace()) as string;
+  if (lang == "Arduino") {
+      return arduinoGenerator.workspaceToCode(getWorkspace());
+  }
+
+  return pythonGenerator.workspaceToCode(getWorkspace());
 };
 
 
