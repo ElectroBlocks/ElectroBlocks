@@ -1,7 +1,8 @@
 import { describe, it, beforeEach, afterEach, expect, vi } from "vitest";
 
 import "../blockly/blocks";
-import Blockly, { Workspace, BlockSvg, WorkspaceSvg, Blocks } from "blockly";
+import * as Blockly from "blockly";
+import { Workspace, BlockSvg, WorkspaceSvg, Blocks } from "blockly";
 import * as helpers from "../blockly/helpers/workspace.helper";
 import {
   getAllBlocks,

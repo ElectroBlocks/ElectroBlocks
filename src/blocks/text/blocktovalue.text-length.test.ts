@@ -30,7 +30,7 @@ describe("text_length state factories", () => {
     textLengthBlock
       .getInput("VALUE")
       .connection.connect(textBlock.outputConnection);
-    const numVariable = workspace.createVariable("num_test", "Number");
+    const numVariable = workspace.getVariableMap().createVariable("num_test", "Number");
     const numVariableBlock = workspace.newBlock(
       "variables_set_number"
     ) as BlockSvg;

@@ -39,7 +39,7 @@ describe("math_arithmetic state factories", () => {
       "VAR"
     );
 
-    const variable = workspace.createVariable("var_test", "Number");
+    const variable = workspace.getVariableMap().createVariable("var_test", "Number");
     const testNumberVariableBlock = workspace.newBlock(
       "variables_set_number"
     ) as BlockSvg;

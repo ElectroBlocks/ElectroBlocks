@@ -116,7 +116,7 @@ describe("block transformer", () => {
     expect(bluetoothSetupData.nextBlockId).toBeUndefined();
     expect(bluetoothSetupData.disabled).toBeFalsy();
 
-    bluetoothSetupBlock.setEnabled(false);
+    bluetoothSetupBlock.setDisabledReason(true, "test");
     const bluetoothSetupData2 = transformBlock(bluetoothSetupBlock);
     expect(bluetoothSetupData2.disabled).toBeTruthy();
   });

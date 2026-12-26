@@ -25,7 +25,7 @@ describe("math_number_property state factories", () => {
   beforeEach(() => {
     [workspace, arduinoBlock] = createArduinoAndWorkSpace();
     arduinoBlock.setFieldValue("1", "LOOP_TIMES");
-    variableBoolTest = workspace.createVariable("bool_test", "Boolean");
+    variableBoolTest = workspace.getVariableMap().createVariable("bool_test", "Boolean");
     setBooleanBlock = workspace.newBlock("variables_set_boolean") as BlockSvg;
     setBooleanBlock.setFieldValue(variableBoolTest.getId(), "VAR");
 

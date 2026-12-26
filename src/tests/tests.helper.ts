@@ -40,7 +40,7 @@ export const createSetVariableBlockWithValue = (
   type: VariableTypes,
   value: string | number | boolean | Color
 ) => {
-  const variableModel = workspace.createVariable(name, type);
+  const variableModel = workspace.getVariableMap().createVariable(name, type);
   if (type === VariableTypes.NUMBER) {
     const block = workspace.newBlock("variables_set_number");
     const valueBlock = workspace.newBlock("math_number");
@@ -85,7 +85,7 @@ export const createListSetupBlock = (
   type: VariableTypes,
   size: number
 ) => {
-  const variableModel = workspace.createVariable(name, type);
+  const variableModel = workspace.getVariableMap().createVariable(name, type);
   const block = createListBlockByType(type, workspace);
   block.setFieldValue(variableModel.getId(), "VAR");
   block.setFieldValue(size.toString(), "SIZE");

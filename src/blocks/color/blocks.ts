@@ -1,6 +1,9 @@
 import * as Blockly from "blockly";
+import { installAllBlocks } from "@blockly/field-colour";
 import { COLOR_THEME } from "../../core/blockly/constants/colors";
 import ColorWheelField from "blockly-field-color-wheel";
+
+installAllBlocks();
 
 Blockly.Blocks["color_picker_custom"] = {
   init: function () {

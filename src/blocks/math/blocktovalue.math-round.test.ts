@@ -26,7 +26,7 @@ describe("math_round state factories", () => {
 
   it("math_round block should be able to roundup/round/rounddown math_number blocks together", () => {
     arduinoBlock.setFieldValue("1", "LOOP_TIMES");
-    const variableNumTest = workspace.createVariable("num_test", "Number");
+    const variableNumTest = workspace.getVariableMap().createVariable("num_test", "Number");
     const setNumberBlock = workspace.newBlock(
       "variables_set_number"
     ) as BlockSvg;
@@ -69,7 +69,7 @@ describe("math_round state factories", () => {
       VariableTypes.NUMBER,
       3.4
     );
-    const variableNumTest = workspace.createVariable("num_test", "Number");
+    const variableNumTest = workspace.getVariableMap().createVariable("num_test", "Number");
     const setNumberBlock = workspace.newBlock(
       "variables_set_number"
     ) as BlockSvg;
@@ -114,7 +114,7 @@ describe("math_round state factories", () => {
 
   it("math_round block should be able to round if nothing is connectted it", () => {
     arduinoBlock.setFieldValue("1", "LOOP_TIMES");
-    const variableNumTest = workspace.createVariable("num_test", "Number");
+    const variableNumTest = workspace.getVariableMap().createVariable("num_test", "Number");
     const setNumberBlock = workspace.newBlock(
       "variables_set_number"
     ) as BlockSvg;
