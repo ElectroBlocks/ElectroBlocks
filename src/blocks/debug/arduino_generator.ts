@@ -97,7 +97,7 @@ export function createDebugVariable() {
     let functionTypeName = allVariables[i].getType().replace("List ", "");
 
     if (functionTypeName === "Colour") {
-      functionTypeName = "RGB";
+      functionTypeName = "DevColor";
     } else if (functionTypeName === "Number") {
       functionTypeName = "double";
     } else if (functionTypeName === "Boolean") {
@@ -148,7 +148,7 @@ function getArrayVariableSize(variable) {
 
 function createPrintArrayFuncInC(type) {
   if (type === "Colour" || type === "List Colour") {
-    type = "RGB";
+    type = "DevColor";
   }
 
   let func =
@@ -160,7 +160,7 @@ function createPrintArrayFuncInC(type) {
   } else if (type.toLowerCase() === "boolean") {
     func += '\t\treturnValue += arr[i] ? "true" : "false"; \n';
   } else if (type.toLowerCase() === "rgb") {
-    // because we change the type so that it would match the struct RGB
+    // because we change the type so that it would match the struct DevColor
     func += "\t\treturnValue += colorToString(arr[i]); \n";
   } else {
     func += "\t\treturnValue +=  String(arr[i]);\n";
@@ -206,7 +206,7 @@ export function createDoubleToStringCFunc() {
 
 export function colorFunction() {
   return (
-    "String colorToString(RGB color) {\n" +
+    "String colorToString(DevColor color) {\n" +
     '\treturn "{" + String(color.red) + "-" + String(color.green) + "-" + String(color.blue) + "}";\n' +
     "}\n"
   );

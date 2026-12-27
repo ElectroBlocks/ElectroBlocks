@@ -3,7 +3,7 @@ import { pythonFunctions } from "../../core/blockly/generators/python";
 
 export const procedures_defreturn = function (block: Block, pythonGenerator: CodeGenerator): null {
   // Define a procedure with a return value.
-  const funcName = pythonGenerator.nameDB_.getDistinctName(
+  const funcName = pythonGenerator.nameDB_.getName(
     block.getFieldValue("NAME"), "PROCEDURE"
   );
   const branch = pythonGenerator.statementToCode(block, "STACK");
@@ -21,7 +21,7 @@ export const procedures_defnoreturn = procedures_defreturn;
 
 export const procedures_callnoreturn = function (block: Block, pythonGenerator: CodeGenerator): string {
   // Call a procedure with no return value.
-  const funcName = pythonGenerator.nameDB_.getDistinctName(
+  const funcName = pythonGenerator.nameDB_.getName(
     block.getFieldValue("NAME"), "PROCEDURE"
   );
 

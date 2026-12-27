@@ -9,7 +9,10 @@ export function stepSerialBegin() {
     "); \n" +
     "   Serial.setTimeout(100);\n";
 
-    arduinoFunctions["setSerialMessage"] =
+}
+
+function addSerialReader() {
+  arduinoFunctions["setSerialMessage"] =
       `void setSerialMessage() {
   if (Serial.available() > 0) {
       serialMessageDEV = Serial.readStringUntil('|');
@@ -26,10 +29,12 @@ export const message_setup = function (block: Block, arduinoGenerator: CodeGener
 };
 
 export const arduino_get_message = function (block: Block, arduinoGenerator: CodeGenerator): [string, ArduinoOrder] {
+  addSerialReader();
   return ["serialMessageDEV", ArduinoOrder.ATOMIC];
 };
 
 export const arduino_receive_message = function (block: Block, arduinoGenerator: CodeGenerator): [string, ArduinoOrder] {
+  addSerialReader();
   return ["(serialMessageDEV.length() > 0)", ArduinoOrder.ATOMIC];
 };
 

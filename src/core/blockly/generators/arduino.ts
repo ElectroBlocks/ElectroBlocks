@@ -217,7 +217,6 @@ export class ArduinoGenerator extends Blockly.CodeGenerator {
     const nextBlock =
       block.nextConnection && block.nextConnection.targetBlock();
     const nextCode = this.blockToCode(nextBlock);
-    console.log(block, code, thisOnly, 'scrub_');
     return code + nextCode;
   }
 
@@ -231,8 +230,8 @@ export class ArduinoGenerator extends Blockly.CodeGenerator {
       libraryCode += arduinoLibraries[key] + "\n";
     }
 
-    for (const key in arduinoGenerator.provideFunction_) {
-      functionsCode += arduinoGenerator.provideFunction_[key] + "\n";
+    for (const key in arduinoFunctions) {
+      functionsCode += arduinoFunctions[key] + "\n";
     }
 
     if (!_.isEmpty(arduinoSetupCode["bluetooth_setup"])) {
@@ -356,6 +355,7 @@ export enum ArduinoOrder {
  * @private
  */
 arduinoGenerator.addReservedWords(
+  "DevColor," +
   // http://arduino.cc/en/Reference/HomePage
   "setup,loop,if,else,for,switch,case,while," +
   "do,break,continue,return,goto,define,include," +
@@ -539,7 +539,7 @@ arduinoGenerator.forBlock = {
 
 function getArduinoVariables() {
   const variableMap = getWorkspace().getVariableMap();
-  const doubleVariables = variableMap.getVariablesOfType("double");
+  const doubleVariables = variableMap.getVariablesOfType("Number");
   let i = 0;
   let variableCode = "";
   for (i = 0; i < doubleVariables.length; i += 1) {
@@ -565,7 +565,7 @@ function getArduinoVariables() {
       " = false; \n\n";
   }
 
-  const colourVariables = variableMap.getVariablesOfType("Color");
+  const colourVariables = variableMap.getVariablesOfType("Colour");
   for (i = 0; i < colourVariables.length; i += 1) {
     variableCode +=
       "struct DevColor " +

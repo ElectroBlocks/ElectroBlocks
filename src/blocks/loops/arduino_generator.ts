@@ -1,6 +1,4 @@
 import type { Block, CodeGenerator } from "blockly";
-import * as Blockly from "blockly";
-import * as _ from "lodash";
 import { arduinoLibraries, ArduinoOrder } from "../../core/blockly/generators/arduino";
 
 export const controls_repeat_ext = function (block: Block, arduinoGenerator: CodeGenerator): string {
@@ -35,35 +33,23 @@ export const controls_repeat_ext = function (block: Block, arduinoGenerator: Cod
 };
 
 export const controls_for = function (block: Block, arduinoGenerator: CodeGenerator): string {
-  const loopIndexVariable = Blockly.getMainWorkspace().getVariableMap().getVariableById(
+  const loopIndexVariable = block.workspace.getVariableMap().getVariableById(
     block.getFieldValue("VAR")
   ).getName();
 
   const branch = arduinoGenerator.statementToCode(block, "DO");
-  let startNumberStr = arduinoGenerator.valueToCode(
-    block,
-    "FROM",
-    ArduinoOrder.ASSIGNMENT
-  );
-  const startNumber = !_.isNumber(startNumberStr)
-    ? startNumberStr
-    : parseInt(startNumberStr || 0) || 0;
+  const startNumber = arduinoGenerator.valueToCode(
+    block, "FROM", ArduinoOrder.ASSIGNMENT
+  ) || "0";
+  const toNumber = arduinoGenerator.valueToCode(
+    block, "TO", ArduinoOrder.ASSIGNMENT
+  ) || "0";
+  const byNumber = Math.abs(parseInt(block.getFieldValue("BY"))) || 1;
 
-  let toNumberStr = arduinoGenerator.valueToCode(
-    block,
-    "TO",
-    ArduinoOrder.ASSIGNMENT
-  );
-  const toNumber = !_.isNumber(toNumberStr)
-    ? toNumberStr
-    : parseInt(toNumberStr || "0") || 0;
-
-  let byNumber = Math.abs(parseInt(block.getFieldValue("BY")));
-
-  if (!_.isNumber(toNumberStr) && !_.isNumber(startNumberStr)) {
-    byNumber = byNumber === 0 ? 1 : byNumber;
-    const addingSub = startNumber < toNumber ? "+" : "-";
-    const sign = startNumber < toNumber ? "<=" : ">=";
+  if (Number.isFinite(Number(startNumber)) && Number.isFinite(Number(toNumber))) {
+    const ascending = Number(startNumber) <= Number(toNumber);
+    const addingSub = ascending ? "+" : "-";
+    const sign = ascending ? "<=" : ">=";
 
     return `for (${loopIndexVariable} = ${startNumber}; ${loopIndexVariable} ${sign} ${toNumber}; ${loopIndexVariable} ${addingSub}= ${byNumber}) {
 ${branch}

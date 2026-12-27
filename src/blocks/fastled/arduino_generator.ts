@@ -17,21 +17,20 @@ export const fastled_setup = function (block: Block, arduinoGenerator: CodeGener
 #include <FastLED.h>  // Includes the FastLED library for controlling LED strips
 #define NUM_LEDS ${numberOfLeds} // Defines the number of LEDs in the strip
 #define DATA_PIN ${pin} // Creates an array to hold the LED colors
-CRGB developer_leds[NUM_LEDS]; // Creates an array to hold the LED colors
-DevColor developer_temp_color = { 0, 0, 0};
+CRGB leds[NUM_LEDS]; // Creates an array to hold the LED colors
 `;
   arduinoFunctions["fastled_setColorFunction"] = `
 // Sets the color of a specific LED at the given position
-void setFastLEDColor(int pos, double red, double green, double blue) {
+void setFastLEDColor(int pos, struct DevColor color) {
     pos = pos <= 0 ? 0 : pos; // Ensures the position is not negative
     pos = pos >= 1 ? pos - 1 : pos;  // Adjusts position to fit within the array bounds
-    developer_leds[pos].setRGB((int)red, (int)green, (int)blue); // Sets the LED color
+    leds[pos].setRGB((int)color.red, (int)color.green, (int)color.blue); // Sets the LED color
 }
 `;
 
   arduinoSetupCode["fastled"] = `
    // Initializes the LED strip
-   FastLED.addLeds<${chipSet}, DATA_PIN, ${colorOrder}>(developer_leds, NUM_LEDS);
+   FastLED.addLeds<${chipSet}, DATA_PIN, ${colorOrder}>(leds, NUM_LEDS);
    // Sets the brightness of the LEDs
    FastLED.setBrightness(${brightness});
 `;
@@ -56,7 +55,7 @@ export const fastled_set_all_colors = function (block: Block, arduinoGenerator: 
       "setFastLEDColor(" +
         position +
         "," +
-        `${rgbColor.red}, ${rgbColor.green}, ${rgbColor.blue}` +
+        `{${rgbColor.red}, ${rgbColor.green}, ${rgbColor.blue}}` +
         ");\n",
     );
   }
@@ -84,6 +83,5 @@ export const fastled_set_color = function (block: Block, arduinoGenerator: CodeG
   const fallbackColor = "{0,0,0}";
   const safeColor = color == "" ? fallbackColor : color;
 
-  return `developer_temp_color = ${safeColor};
-setFastLEDColor(${position}, developer_temp_color.red, developer_temp_color.green, developer_temp_color.blue);`;
+  return `setFastLEDColor(${position},${safeColor});\n`;
 };

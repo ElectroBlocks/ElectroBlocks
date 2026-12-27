@@ -51,7 +51,7 @@ export const fastled_set_color = function (block: Block, pythonGenerator: CodeGe
   );
   console.log(color);
   return `developer_temp_color = ${
-    color == "" ? `RGB(0,0,0)` : color
+    color == "" ? `DevColor(0,0,0)` : color
   } # create a variable to store the color
 eb.rgb_strip_set_color(${position}, developer_temp_color.red, developer_temp_color.green, developer_temp_color.blue)\n`;
 };

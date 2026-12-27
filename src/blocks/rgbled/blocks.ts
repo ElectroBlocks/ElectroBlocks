@@ -1,3 +1,4 @@
+import { FieldColour } from "@blockly/field-colour";
 import * as Blockly from "blockly";
 import { COLOR_THEME } from "../../core/blockly/constants/colors";
 import { selectBoardBlockly } from "../../core/microcontroller/selectBoard";
@@ -105,7 +106,7 @@ const set_simple_color_led = {
       .appendField("Set Color: ")
       .setAlign(Blockly.inputs.Align.RIGHT)
       .appendField(
-        new Blockly.FieldColour("red", null, {
+        new FieldColour("red", null, {
           colourOptions: ["#ff0000", "#00ff00", "#0000ff", "#000000"],
         }),
         "COLOR"

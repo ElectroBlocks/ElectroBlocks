@@ -33,7 +33,9 @@ export const arduino_loop = function (block: Block, arduinoGenerator: CodeGenera
     setJoyStickValues = "\tsetJoyStickValues(); \n";
   }
 
-  if (getBlockByType("message_setup")?.isEnabled()) {
+  if (block.workspace.getAllBlocks(false).some(b =>
+    b.isEnabled() && ["arduino_get_message", "arduino_receive_message"].includes(b.type)
+  )) {
     resetMessageVariable = '  serialMessageDEV= ""; \n';
     setSerialMessageDEV = "  setSerialMessage();\n";
   }
@@ -56,6 +58,6 @@ export const arduino_loop = function (block: Block, arduinoGenerator: CodeGenera
     resetMessageVariable +
     resetIrRemoteCode +
     setJoyStickValues +
-    "  delay(10); // stops serial flooding.\n" +
+    (setSerialMessageDEV ? "  delay(10); // stops serial flooding.\n" : "") +
     "}";
 };

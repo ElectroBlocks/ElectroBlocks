@@ -6,7 +6,7 @@ import { createDoubleToStringCFunc } from "../debug/arduino_generator";
 export const text = function (block: Block, arduinoGenerator: CodeGenerator): [string, ArduinoOrder] {
   // Text value.
   const code =
-    "String(" + block.getFieldValue("TEXT") + ")";
+    "String(" + JSON.stringify(block.getFieldValue("TEXT")) + ")";
   return [code, ArduinoOrder.ATOMIC];
 };
 

@@ -46,7 +46,7 @@ export const rgb_led_setup = function (block: Block, arduinoGenerator: CodeGener
   arduinoFunctions[
     "_setLedColor"
   ] = `// Set the brightness of each LED based on the RGB color values provided
-void setLedColor(RGB color) {
+void setLedColor(DevColor color) {
     analogWrite(RED_PIN_1, color.red);  // Adjust the red LED brightness
     analogWrite(GREEN_PIN_1, color.green); // Adjust the green LED brightness
     analogWrite(BLUE_PIN_1, color.blue); // Adjust the blue LED brightness
@@ -56,7 +56,7 @@ void setLedColor(RGB color) {
     arduinoFunctions[
       "_setLedColor"
     ] = `// Set the brightness of each LED based on the RGB color values provided
-  void setLedColor(RGB color, int ledNumber) {
+  void setLedColor(DevColor color, int ledNumber) {
     if (ledNumber == 1) {
       analogWrite(RED_PIN_1, color.red);  // Adjust the red 1st LED brightness
       analogWrite(GREEN_PIN_1, color.green); // Adjust the lst green LED brightness

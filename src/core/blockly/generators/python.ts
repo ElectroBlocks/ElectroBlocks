@@ -198,6 +198,11 @@ export let pythonDefintions: { [key: string]: string } = {};
 export class PythonGenerator extends Blockly.CodeGenerator {
   init(workspace) {
       super.init(workspace);
+      pythonSetupCode = {};
+      pythonLibraries = {};
+      pythonFunctions = {};
+      pythonImports = {};
+      pythonDefintions = {};
   
       if (!this.nameDB_) {
         this.nameDB_ = new Blockly.Names(this.RESERVED_WORDS_);
@@ -211,8 +216,12 @@ export class PythonGenerator extends Blockly.CodeGenerator {
       this.isInitialized = true;
   
   }
+  scrub_(block: Blockly.Block, code: string, thisOnly = false): string {
+    return thisOnly ? code : code + this.blockToCode(block.getNextBlock());
+  }
+
   finish = function (code) {
-    let libraryCode = ``;
+    let libraryCode = "";
     let functionsCode = "";
     let devVariables = "";
     let definitionsCode = "";
@@ -247,12 +256,13 @@ export class PythonGenerator extends Blockly.CodeGenerator {
       setupCodeFunctionText += pythonSetupCode[key] || "";
     }
 
-    if (!_.isEmpty(pythonSetupCode)) {
-      setupCode =
-        "\n# Initialise the program settings and configurations\n" +
-        setupCodeFunctionText +
-        "\n";
-    }
+    libraryCode =
+      "#Import ElectroBlocks library\nfrom electroblocks import ElectroBlocks\n" +
+      libraryCode;
+    setupCode =
+      "\n# Initialise the program settings and configurations\n" +
+      "eb = ElectroBlocks() # Create an instance of the ElectroBlocks class\n" +
+      setupCodeFunctionText + "\n";
 
     let completeCode =
       devVariables +
@@ -284,6 +294,7 @@ export let pythonGenerator = new PythonGenerator("Python");
 
 // Python Equivalent ReservedWords
 pythonGenerator.addReservedWords(
+  "DevColor," +
   // Python keywords
   "False,None,True,and,as,assert,async,await,break,class,continue,def," +
   "del,elif,else,except,finally,for,from,global,if,import,in,is,lambda," +
@@ -517,7 +528,7 @@ const generateVariableInitCode = () => {
   for (i = 0; i < colourVariables.length; i++) {
     variableCode +=
       pythonGenerator.getVariableName(colourVariables[i].getId()) +
-      " = RGB(0, 0, 0)\n\n";
+      " = DevColor(0, 0, 0)\n\n";
   }
 
   const numberList = variableMap.getVariablesOfType("List Number");
@@ -534,7 +545,7 @@ const generateVariableInitCode = () => {
       pythonGenerator.getVariableName(variable.getId()) + " = []\n\n";
   }
 
-  return variableCode;
+  return variableCode ? "# Variable Declaration\n" + variableCode : "";
 }
 
 

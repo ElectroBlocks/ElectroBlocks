@@ -109,7 +109,7 @@ export const parse_string_block = function (block: Block, pythonGenerator: CodeG
     "VALUE",
     PythonOrder.NONE
   ) || '""';
-  const delimiter = "'" + block.getFieldValue("DELIMITER") + "'";
+  const delimiter = JSON.stringify(block.getFieldValue("DELIMITER"));
   let position = pythonGenerator.valueToCode(
     block,
     "POSITION",

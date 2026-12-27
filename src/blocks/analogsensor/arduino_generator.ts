@@ -3,14 +3,14 @@ import { ArduinoOrder, arduinoSetupCode } from "../../core/blockly/generators/ar
 
 
 
-export const analog_read_setup = function (block: Block, arduinoGenerator: CodeGenerator): [string, ArduinoOrder]  {
+export const analog_read_setup = function (block: Block, arduinoGenerator: CodeGenerator): string  {
   const pin = block.getFieldValue("PIN");
 
   arduinoSetupCode[
     "analog_read" + pin
   ] = `   pinMode(${pin}, INPUT); // Configures defined pin as an input \n`;
 
-  return ["", ArduinoOrder.ATOMIC];
+  return "";
 };
 
 export const analog_read = function (block: Block, arduinoGenerator: CodeGenerator):  [string, ArduinoOrder]   {

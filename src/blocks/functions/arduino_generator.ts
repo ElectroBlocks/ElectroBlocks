@@ -3,13 +3,13 @@ import { arduinoFunctions, ArduinoOrder } from "../../core/blockly/generators/ar
 
 export const procedures_defreturn = function (block: Block, arduinoGenerator: CodeGenerator): null {
   // Define a procedure with a return value.
-  const funcName = arduinoGenerator.nameDB_.getDistinctName(
+  const funcName = arduinoGenerator.nameDB_.getName(
     block.getFieldValue("NAME"), "PROCEDURE"
   );
   const branch = arduinoGenerator.statementToCode(block, "STACK");
   const returnType = block.getFieldValue("RETURN TYPE") || "void";
 
-  let returnValue =
+  let returnValue = block.getInput("RETURN") &&
     arduinoGenerator.valueToCode(
       block,
       "RETURN",
@@ -52,7 +52,7 @@ export const procedures_defnoreturn = procedures_defreturn;
 
 export const procedures_callnoreturn = function (block: Block, arduinoGenerator: CodeGenerator): string {
   // Call a procedure with no return value.
-  const funcName = arduinoGenerator.nameDB_.getDistinctName(
+  const funcName = arduinoGenerator.nameDB_.getName(
     block.getFieldValue("NAME"), "PROCEDURE"
   );
 

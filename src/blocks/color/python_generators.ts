@@ -17,7 +17,7 @@ export function createColorStructPy() {
 from dataclasses import dataclass`;
   pythonDefintions["color_struct"] = `
 @dataclass
-class RGB:
+class DevColor:
   red: float
   green: float
   blue: float
@@ -28,7 +28,7 @@ export const color_picker_custom = function (block: Block, pythonGenerator: Code
   const rgb = hexToRgb(block.getFieldValue("COLOR"));
   createColorStructPy();
   return [
-    `RGB(${rgb.r}, ${rgb.g}, ${rgb.b})`,
+    `DevColor(${rgb.r}, ${rgb.g}, ${rgb.b})`,
     PythonOrder.ATOMIC,
   ];
 };
@@ -39,7 +39,7 @@ export const colour_random = function (block: Block, pythonGenerator: CodeGenera
   pythonImports["import_random"] = "import random";
 
   return [
-    "RGB(random.randint(0, 255), random.randint(0,255), random.randint(0,255))",
+    "DevColor(random.randint(0, 255), random.randint(0,255), random.randint(0,255))",
     PythonOrder.ATOMIC,
   ];
 };
@@ -63,7 +63,7 @@ export const colour_rgb = function (block: Block, pythonGenerator: CodeGenerator
   );
 
   return [
-    `RGB(${red}, ${green}, ${blue})`,
+    `DevColor(${red}, ${green}, ${blue})`,
     PythonOrder.ATOMIC
   ];
 };

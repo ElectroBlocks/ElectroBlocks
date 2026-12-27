@@ -70,7 +70,10 @@ Blockly.Blocks["fastled_setup"] = {
     this.appendDummyInput()
       .appendField("Analog Data Pin")
       .appendField(
-        new Blockly.FieldDropdown(() => selectBoardBlockly().pwmPins),
+        new Blockly.FieldDropdown(() => {
+          const board = selectBoardBlockly();
+          return [...board.digitalPins, ...board.analogPins];
+        }),
         "PIN"
       );
     this.appendDummyInput()

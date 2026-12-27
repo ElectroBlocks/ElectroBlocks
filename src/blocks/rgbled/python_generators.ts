@@ -31,7 +31,7 @@ export const set_color_led = function (block: Block, pythonGenerator: CodeGenera
       : rgbToColorStructPy(hexToRgb(block.getFieldValue("COLOR")));
 
   if (_.isEmpty(color)) {
-    color = "RGB(0,0,0)";
+    color = "DevColor(0,0,0)";
   }
 
   return `dev_color = ${color} # Create the RGB color object.

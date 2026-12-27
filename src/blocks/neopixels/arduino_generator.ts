@@ -26,7 +26,7 @@ export const neo_pixel_setup = function (block: Block, arduinoGenerator: CodeGen
 
 export const neo_pixel_set_color = function (block: Block, arduinoGenerator: CodeGenerator): string {
   arduinoFunctions["set_color"] =
-    "\n\nvoid setNeoPixelColor(double pos, RGB color) {\n" +
+    "\n\nvoid setNeoPixelColor(double pos, DevColor color) {\n" +
     "\tpos = pos <= 0 ? 0 : pos;\n" +
     "\tpos = pos >= 1 ? pos - 1 : pos;\n" +
     "\tpixels.setPixelColor((int)pos, color.red * brightness, color.green * brightness, color.blue * brightness);\n" +

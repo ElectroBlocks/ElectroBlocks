@@ -20,7 +20,7 @@ const initListVariableC = function (block: Block, type: string) {
 
   const variableId = block.getFieldValue("VAR");
   const variable = getWorkspace().getVariableMap().getVariableById(variableId);
-  arduinoListVariables[variableId] +=
+  arduinoListVariables[variableId] =
     preStructBeforeVar +
     type.replace(" list", "") +
     " " +

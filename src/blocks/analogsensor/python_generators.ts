@@ -10,11 +10,11 @@ export const analog_read = function (block: Block, pythonGenerator: Blockly.Code
   return ["eb.analog_read('" + pin + "')", PythonOrder.ATOMIC];
 };
 
-export const analog_read_setup = function (block: Block, pythonGenerator: Blockly.CodeGenerator): [string, PythonOrder] {
+export const analog_read_setup = function (block: Block, pythonGenerator: Blockly.CodeGenerator): string {
   const pin = block.getFieldValue("PIN");
   pythonSetupCode[
     "analog_read_config" + pin
   ] = `eb.analog_read_config('${pin}') # Set up analog read for pin ${pin}.\n`;
 
-  return ["", PythonOrder.ATOMIC];
+  return "";
 };

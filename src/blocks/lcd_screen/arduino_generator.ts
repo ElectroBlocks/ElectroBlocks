@@ -88,6 +88,7 @@ lcd.print(${textRow}); // Prints a message on LCD Screen.`;
 
   const row3 = numRows === 2 ? "" : printRow(2, textRow3);
   const row4 = numRows === 2 ? "" : printRow(3, textRow4);
+  const waitComment = isPureNumber(seconds) ? ` // Wait ${seconds} seconds` : "";
   if (isPureNumber(seconds)) {
     seconds = Math.ceil(+seconds * 1000);
   } else {
@@ -103,7 +104,7 @@ ${printRow(1, textRow2)}`;
   if (row4 !== "") {
     code += `\n${row4}`;
   }
-  code += `\ndelay(${seconds});
+  code += `\ndelay(${seconds});${waitComment}
 lcd.clear(); // Clear LCD Screen
 
 `;
