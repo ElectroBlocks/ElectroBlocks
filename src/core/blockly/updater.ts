@@ -69,19 +69,17 @@ const updateSetupSensorBlockLoopField = (
 const updateDisableBlock = (action: DisableBlock) => {
   const block = getBlockById(action.blockId);
 
-  if (block.isEnabled()) {
-    block.setDisabledReason(true, action.type);
-  }
+  block.setDisabledReason(true, ActionType.DISABLE_BLOCK);
 
-  block.setWarningText(action.warningText);
+  block.setWarningText(action.warningText, ActionType.DISABLE_BLOCK);
 };
 
 const updateEnableBlock = (action: EnableBlock) => {
   const block = getBlockById(action.blockId);
 
-  if (!block.isEnabled()) {
-    block.setDisabledReason(false, action.type);
-    block.setWarningText(null);
+  if (block.hasDisabledReason(ActionType.DISABLE_BLOCK)) {
+    block.setDisabledReason(false, ActionType.DISABLE_BLOCK);
+    block.setWarningText(null, ActionType.DISABLE_BLOCK);
   }
 };
 

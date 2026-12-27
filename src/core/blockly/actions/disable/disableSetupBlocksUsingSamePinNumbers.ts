@@ -1,25 +1,38 @@
 import type { BlockEvent } from "../../dto/event.type";
-import { DisableBlock, ActionType } from "../actions";
+import { type DisableBlock, ActionType } from "../actions";
 import { multipleTopBlocks } from "../../dto/block.type";
 import { ARDUINO_PINS } from "../../../microcontroller/selectBoard";
 
-// This happens when the arduino runs out of a certain type of pin
-// The drop down box will populate with NO_PINS in it
-// These blocks should be disabled so that don't get processed
 export const disableSetupBlocksUsingSamePinNumbers = (
   event: BlockEvent
 ): DisableBlock[] => {
-  const { blocks } = event;
-  return blocks
-    .filter((block) => multipleTopBlocks.includes(block.blockName))
-    .filter((block) => block.blockName !== "procedures_defnoreturn")
-    .filter((block) => block.pins.includes(ARDUINO_PINS.NO_PINS))
-    .map((block) => {
-      return {
-        blockId: block.id,
-        warningText: "Arduino is out of pins",
-        type: ActionType.DISABLE_BLOCK,
-        stopCompiling: true,
-      };
+  const setups = event.blocks.filter(
+    (block) =>
+      multipleTopBlocks.includes(block.blockName) &&
+      block.blockName !== "procedures_defnoreturn"
+  );
+
+  const actions: DisableBlock[] = [];
+  for (const block of setups) {
+    const outOfPins = block.pins.includes(ARDUINO_PINS.NO_PINS);
+    const duplicate = block.pins.find((pin) =>
+      setups.some(
+        (other) =>
+          other.id !== block.id &&
+          other.blockName === block.blockName &&
+          other.pins.includes(pin)
+      )
+    );
+    if (!outOfPins && duplicate === undefined) continue;
+
+    actions.push({
+      blockId: block.id,
+      warningText: outOfPins
+        ? "Arduino is out of pins"
+        : `Another setup block already uses pin ${duplicate}. Choose a different pin.`,
+      type: ActionType.DISABLE_BLOCK,
+      stopCompiling: true,
     });
+  }
+  return actions;
 };

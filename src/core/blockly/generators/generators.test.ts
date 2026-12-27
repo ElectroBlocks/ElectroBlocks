@@ -95,3 +95,42 @@ describe.each(projects)("%s", (project) => {
     checkOutput("python_code.py", pythonGenerator.workspaceToCode(workspace), python[project]);
   });
 });
+
+it("generates Arduino Bluetooth setup and echoes the received message", () => {
+  const workspace = new Blockly.Workspace();
+  const spy = vi.spyOn(helpers, "getWorkspace")
+    .mockReturnValue(workspace as Blockly.WorkspaceSvg);
+  try {
+    workspace.newBlock("bluetooth_setup");
+    workspace.newBlock("arduino_setup");
+    const loop = workspace.newBlock("arduino_loop");
+    const send = workspace.newBlock("bluetooth_send_message");
+    const message = workspace.newBlock("bluetooth_get_message");
+    loop.getInput("loop")!.connection!.connect(send.previousConnection!);
+    send.getInput("MESSAGE")!.connection!.connect(message.outputConnection!);
+
+    const code = arduinoGenerator.workspaceToCode(workspace);
+    expect(code).toContain("blueToothSerial.begin(");
+    expect(code).toContain("blueToothSerial.println(getBluetoothMessage());");
+  } finally {
+    workspace.dispose();
+    spy.mockRestore();
+  }
+});
+
+it("emits no Python code for unsupported Bluetooth blocks", () => {
+  const workspace = new Blockly.Workspace();
+  const spy = vi.spyOn(helpers, "getWorkspace")
+    .mockReturnValue(workspace as Blockly.WorkspaceSvg);
+  try {
+    const baseline = pythonGenerator.workspaceToCode(workspace);
+    workspace.newBlock("bluetooth_setup");
+    workspace.newBlock("bluetooth_send_message");
+    workspace.newBlock("bluetooth_get_message");
+    workspace.newBlock("bluetooth_has_message");
+    expect(pythonGenerator.workspaceToCode(workspace)).toBe(baseline);
+  } finally {
+    workspace.dispose();
+    spy.mockRestore();
+  }
+});

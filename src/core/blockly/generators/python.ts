@@ -238,10 +238,6 @@ export class PythonGenerator extends Blockly.CodeGenerator {
       definitionsCode += pythonDefintions[key] + "\n";
     }
 
-    if (!_.isEmpty(pythonSetupCode["bluetooth_setup"])) {
-      devVariables += 'bluetoothMessageDev = ""\n';
-    }
-
     if (!_.isEmpty(pythonSetupCode["serial_begin"])) {
       devVariables += 'serialMessageDev = ""\n';
     }

@@ -2,7 +2,7 @@ import type { Block, CodeGenerator } from "blockly";
 import { ArduinoOrder, arduinoFunctions, arduinoLibraries, arduinoSetupCode } from "../../core/blockly/generators/arduino";
 import { selectBoardBlockly } from "../../core/microcontroller/selectBoard";
 
-export const bluetooth_setup = function (block: Block, arduinoGenerator: CodeGenerator): [string, ArduinoOrder] {
+export const bluetooth_setup = function (block: Block, arduinoGenerator: CodeGenerator): string {
   const rxPin = block.getFieldValue("PIN_RX");
   const txPin = block.getFieldValue("PIN_TX");
   arduinoLibraries["SoftwareSerial"] =
@@ -28,7 +28,7 @@ export const bluetooth_setup = function (block: Block, arduinoGenerator: CodeGen
     "); \n" +
     "\tdelay(1000); \n";
 
-  return ["", ArduinoOrder.ATOMIC];
+  return "";
 };
 
 export const bluetooth_get_message = function (block: Block, arduinoGenerator: CodeGenerator): [string, ArduinoOrder] {
@@ -44,12 +44,12 @@ export const bluetooth_has_message = function (block: Block, arduinoGenerator: C
   ];
 };
 
-export const bluetooth_send_message = function (block: Block, arduinoGenerator: CodeGenerator) : [string, ArduinoOrder] {
+export const bluetooth_send_message = function (block: Block, arduinoGenerator: CodeGenerator): string {
   const message = arduinoGenerator.valueToCode(
     block,
     "MESSAGE",
     ArduinoOrder.ATOMIC
   );
 
-  return ["blueToothSerial.println(" + message + ");\n", ArduinoOrder.ATOMIC];
+  return "blueToothSerial.println(" + message + ");\n";
 };
