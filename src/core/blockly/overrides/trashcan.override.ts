@@ -43,7 +43,7 @@ export const overrideTrashBlocks = (workspace) => {
       if (block.type === "arduino_start") {
         block.dispose(true);
       } else {
-        block.setEnabled(true);
+        block.setDisabledReason(true, "Trash Can");
       }
     });
   });

@@ -70,7 +70,7 @@ const updateDisableBlock = (action: DisableBlock) => {
   const block = getBlockById(action.blockId);
 
   if (block.isEnabled()) {
-    block.setEnabled(false);
+    block.setDisabledReason(true, action.type);
   }
 
   block.setWarningText(action.warningText);
@@ -80,7 +80,7 @@ const updateEnableBlock = (action: EnableBlock) => {
   const block = getBlockById(action.blockId);
 
   if (!block.isEnabled()) {
-    block.setEnabled(true);
+    block.setDisabledReason(false, action.type);
     block.setWarningText(null);
   }
 };
