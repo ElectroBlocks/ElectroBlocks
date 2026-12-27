@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as Blockly from "blockly";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { diffLinesRaw, DIFF_EQUAL, DIFF_DELETE } from "@vitest/utils/diff";
+import { diffLinesRaw, DIFF_EQUAL, DIFF_DELETE } from "jest-diff";
 import "../blocks";
 import * as helpers from "../helpers/workspace.helper";
 import { arduinoGenerator } from "./arduino";
@@ -60,7 +60,7 @@ describe.each(projects)("%s", (project) => {
     // requires review, even for projects whose reference files are out of sync.
     const changes: string[] = [];
     let line = 1;
-    const [diff] = diffLinesRaw(expected.split("\n"), actual.split("\n"));
+    const diff = diffLinesRaw(expected.split("\n"), actual.split("\n"));
     for (const part of diff) {
       if (part[0] !== DIFF_EQUAL) {
         changes.push(`${line} ${part[0] === DIFF_DELETE ? "-" : "+"} ${part[1]}`);

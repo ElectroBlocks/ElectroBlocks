@@ -2,6 +2,15 @@
 
 So we are working on contributing docs. Right now everything is setup for people to add boards and their own libraries as well. I am working on what that process will look like and the documentation for that process. I will definitely be asking for a lot of help so if you have ideas please let me know.
 
+## Development
+
+Use Node.js 24.17 or newer. Run `npm ci` and then `npm run dev`.
+Run `npm test -- --run` for the test suite and `npm run build` for the static site.
+
+Vite loads `env/env.development.ts` during development and `env/env.staging.ts`
+for builds. If upgrading an existing checkout, move any old generated
+`src/env.ts` outside the project before starting. SvelteKit 3 reserves that path.
+
 ## Code Coverage
 
 [![codecov](https://codecov.io/gh/ElectroBlocks/ElectroBlocks/branch/main/graph/badge.svg?token=kXJsoc3VSp)](https://codecov.io/gh/ElectroBlocks/ElectroBlocks)

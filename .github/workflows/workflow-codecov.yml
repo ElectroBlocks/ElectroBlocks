@@ -7,15 +7,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v6
       - name: Use Node.js
-        uses: actions/setup-node@v2.1.5
+        uses: actions/setup-node@v6
         with:
-          node-version: 20
-      - name: Clean npm cache
-        run: rm -f package-lock.json && npm cache clean --force
+          node-version: 24
       - name: Install
-        run: npm install
+        run: npm ci
         env:
           CI: true
       - name: Run Tests

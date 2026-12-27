@@ -1,5 +1,4 @@
 <script>
-  export const ssr = false;
   import { onMount } from "svelte";
   import codeStore from "../../../stores/code.store";
   import hljs from 'highlight.js/lib/core';
