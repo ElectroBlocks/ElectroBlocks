@@ -46,6 +46,7 @@
   import { MicroControllerType } from "../../../core/microcontroller/microcontroller";
   import codeStore from "../../../stores/code.store";
   import { createFrames } from "../../../core/blockly/registerEvents";
+  import { get } from "svelte/store";
 
   const playerTooltips = {
     position: "top",
@@ -416,7 +417,7 @@ You'll see messages and results on this page.`);
   async function resetPlayer() {
     try {
       stopVirtualPlayback(); // cancels any in-flight loop safely
-      frames = $frameStore.frames;
+      frames = get(frameStore).frames;
       frameNumber = frames.findIndex(f => f.timeLine.function == 'loop');
       isContinuous = false;
       currentFrameStore.set(frames[frameNumber]);

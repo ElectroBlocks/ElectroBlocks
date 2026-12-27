@@ -222,7 +222,7 @@ export const createFrames = async (blocklyEvent) => {
     simulatorMode == SimulatorMode.LIVE ||
     JSON.stringify(newFrameContainer) !== JSON.stringify(currentFrameContainter)
   ) {
-    console.log("CHANGED");
+    console.log("CHANGED", newFrameContainer);
     frameStore.set(newFrameContainer);
     return true;
   } else {
@@ -255,7 +255,7 @@ function saveToLocalStorage() {
   localStorage.setItem("reload_once_workspace", recentBlocks);
 }
 
-export const addListener = (workspace: WorkspaceSvg) => {
+export const addListener = async (workspace: WorkspaceSvg) => {
   workspace.addChangeListener(createFrames);
   workspace.addChangeListener(saveToLocalStorage);
 };
