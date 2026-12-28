@@ -65,7 +65,7 @@
 
       projectStore.set({ project: null, projectId: null });
       localStorage.setItem('reload_once_workspace', evt.target.result as string);
-      await goto('/');
+      await goto('/simulator');
     };
 
     reader.readAsText(file);
@@ -124,7 +124,7 @@
   }
 
   async function openProject(projectId) {
-    await goto(`/?projectid=${projectId}`);
+    await goto(`/simulator?projectid=${projectId}`);
     const project = await getProject(projectId);
     const file = await getFile(projectId, $authStore.uid);
     loadProject(file);
@@ -208,7 +208,7 @@
         <div class="row g-2 g-lg-3">
           {#each lessonRow as lesson }
           <div class="col-4">
-            <div class="card" on:click={() => goToExample(`/?example_project=${lesson.file}`)}>
+            <div class="card" on:click={() => goToExample(`/simulator?example_project=${lesson.file}`)}>
               <div class="card-body">
                 <img loading="lazy" src={lesson.levelImage} alt="difficulty-level" class="level">
                 <h5 class="card-title">{lesson.title}</h5>

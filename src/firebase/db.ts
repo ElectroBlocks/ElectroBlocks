@@ -2,9 +2,11 @@ import { type Settings, type Project, defaultSetting } from "./model";
 import { workspaceToXML } from "../core/blockly/helpers/workspace.helper";
 import {
   initializeFirestore,
+  getFirestore,
   CACHE_SIZE_UNLIMITED,
   doc,
   getDoc,
+  setDoc,
   collection,
   updateDoc,
   addDoc,
@@ -13,6 +15,7 @@ import {
   orderBy,
   query,
   where,
+  type Firestore,
 } from "firebase/firestore";
 import {
   getStorage,
@@ -21,12 +24,19 @@ import {
   uploadBytes,
   deleteObject,
 } from "firebase/storage";
-import { getApp } from "firebase/app";
+import { ensureFirebaseApp } from "./init";
+
+let cachedDb: Firestore | null = null;
+
+export interface UserProfile {
+  username: string;
+  bio: string;
+}
 
 export async function fbSaveSettings(uid: string, settings: Settings) {
   const db = firestore();
   const settingDoc = doc(db, "settings", uid);
-  await updateDoc(settingDoc, { ...settings });
+  await setDoc(settingDoc, { ...settings }, { merge: true });
 }
 
 export async function getSettings(uid: string): Promise<Settings> {
@@ -88,7 +98,7 @@ export async function getProjects(uid: string): Promise<[Project, string][]> {
 }
 
 async function saveFile(projectId: string, uid: string) {
-  const storage = getStorage();
+  const storage = getStorage(ensureFirebaseApp());
   const fileRef = ref(storage, `${uid}/${projectId}.xml`);
 
   await uploadBytes(
@@ -98,28 +108,32 @@ async function saveFile(projectId: string, uid: string) {
 }
 
 export async function saveUserProfile(
-  bio: string,
   username: string,
+  bio: string,
   uid: string
 ) {
   const db = firestore();
 
-  await updateDoc(doc(db, "profiles", uid), { bio, username });
+  await setDoc(doc(db, "profiles", uid), { username, bio }, { merge: true });
 }
 
-export async function getUserProfile(uid: string) {
+export async function getUserProfile(uid: string): Promise<UserProfile> {
   const db = firestore();
   const profileDoc = await getDoc(doc(db, "profiles", uid));
 
-  if (profileDoc.exists) {
-    return profileDoc.data();
+  if (profileDoc.exists()) {
+    const data = profileDoc.data() as Partial<UserProfile>;
+    return {
+      username: data.username ?? "",
+      bio: data.bio ?? "",
+    };
   }
 
   return { username: "", bio: "" };
 }
 
 export async function getFile(projectId: string, uid: string) {
-  const storage = getStorage();
+  const storage = getStorage(ensureFirebaseApp());
   const storageRef = ref(storage, `${uid}/${projectId}.xml`);
   const url = await getDownloadURL(storageRef);
 
@@ -129,7 +143,7 @@ export async function getFile(projectId: string, uid: string) {
 }
 
 export async function deleteProject(projectId: string, uid: string) {
-  const storage = getStorage();
+  const storage = getStorage(ensureFirebaseApp());
   const storageRef = ref(storage, `${uid}/${projectId}.xml`);
   await deleteObject(storageRef);
 
@@ -138,8 +152,19 @@ export async function deleteProject(projectId: string, uid: string) {
   await deleteDoc(projectDoc);
 }
 
-const firestore = () => {
-  return initializeFirestore(getApp(), {
-    cacheSizeBytes: CACHE_SIZE_UNLIMITED,
-  });
+const firestore = (): Firestore => {
+  if (cachedDb) {
+    return cachedDb;
+  }
+
+  const app = ensureFirebaseApp();
+  try {
+    cachedDb = initializeFirestore(app, {
+      cacheSizeBytes: CACHE_SIZE_UNLIMITED,
+    });
+  } catch {
+    cachedDb = getFirestore(app);
+  }
+
+  return cachedDb;
 };
