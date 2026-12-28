@@ -49,7 +49,7 @@
       await saveProject($projectStore.project, $projectStore.projectId);
       projectStore.set({ projectId: null, project: null });
       await goto("/");
-      resetWorkspace();
+      await resetWorkspace();
     } catch (e) {
       onErrorMessage("Error saving your project please try agian.", e);
     }
@@ -63,7 +63,7 @@
       return;
     }
 
-    resetWorkspace();
+   await resetWorkspace();
   }
 
   async function onSaveClick() {

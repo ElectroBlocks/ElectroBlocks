@@ -61,7 +61,7 @@ Blockly.FieldVariable.dropdownCreate = function () {
   const options = [];
   for (let i = 0; i < variableModelList.length; i++) {
     // Set the UUID as the internal representation of the variable.
-    options[i] = [variableModelList[i].name, variableModelList[i].getId()];
+    options[i] = [variableModelList[i].getName(), variableModelList[i].getId()];
   }
   options.push([Blockly.Msg["RENAME_VARIABLE"], Blockly.RENAME_VARIABLE_ID]);
   if (Blockly.Msg["DELETE_VARIABLE"]) {

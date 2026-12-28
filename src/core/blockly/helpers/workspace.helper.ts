@@ -1,10 +1,11 @@
 import type { WorkspaceSvg } from "blockly";
 import * as Blockly from "blockly";
 import { arduinoLoopBlockShowLoopForeverText } from "./arduino_loop_block.helper";
-import { getAllBlocks } from "./block.helper";
+import { getAllBlocks, getBlockByType } from "./block.helper";
 import { deleteVariable, getAllVariables } from "./variable.helper";
 import { arduinoGenerator } from "../generators/arduino";
 import { pythonGenerator } from "../generators/python";
+import { wait } from "../../../helpers/wait";
 
 
 export const getWorkspace = () => {
@@ -23,7 +24,7 @@ export const updateToolbox = (toolbox: string) => {
 
 export const getArduinoCode = (lang: string) => {
   if (lang == "Arduino") {
-      return arduinoGenerator.workspaceToCode(getWorkspace());
+    return arduinoGenerator.workspaceToCode(getWorkspace());
   }
 
   return pythonGenerator.workspaceToCode(getWorkspace());
@@ -60,14 +61,18 @@ export const loadProject = (xmlString: string) => {
   getWorkspace().scrollCenter();
 };
 
-export const resetWorkspace = () => {
+export const resetWorkspace = async () => {
   const workspace = getWorkspace();
-  workspace.getAllBlocks(true).forEach((b) => {
-    if (b.type !== "arduino_loop") {
-      b.dispose(true);
-    }
-    if (b.type === "arduino_loop") {
-      b.setFieldValue(3, "LOOP_TIMES");
-    }
-  });
+  const loopBlock = getBlockByType("arduino_loop");
+  workspace.getAllBlocks().filter(b => b.type != 'arduino_loop').forEach(
+    b => {
+      try {
+        b.dispose(false)
+      } catch (error) {
+
+      }
+    });
+  workspace.getVariableMap().clear();
+  await wait(10);
+  workspace.scrollCenter();
 };

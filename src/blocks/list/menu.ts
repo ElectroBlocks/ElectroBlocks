@@ -69,7 +69,7 @@ export const registerListMenu = (workspace: WorkspaceSvg) => {
     });
     xmlList.push(btnCreateColorList);
 
-    const numberListVariables = workspace.getVariablesOfType("List Number");
+    const numberListVariables = workspace.getVariableMap().getVariablesOfType("List Number");
 
     if (numberListVariables.length > 0) {
       const blockNumberListSetText =
@@ -104,7 +104,7 @@ export const registerListMenu = (workspace: WorkspaceSvg) => {
       xmlList.push(blockGetListNum);
     }
 
-    const stringListVariables = workspace.getVariablesOfType("List String");
+    const stringListVariables = workspace.getVariableMap().getVariablesOfType("List String");
 
     if (stringListVariables.length > 0) {
       const blockStringListSetText =
@@ -139,7 +139,7 @@ export const registerListMenu = (workspace: WorkspaceSvg) => {
       xmlList.push(blockGetListText);
     }
 
-    const booleanListVariables = workspace.getVariablesOfType("List Boolean");
+    const booleanListVariables = workspace.getVariableMap().getVariablesOfType("List Boolean");
 
     if (booleanListVariables.length > 0) {
       const blockBooleanListSetText =
@@ -174,7 +174,7 @@ export const registerListMenu = (workspace: WorkspaceSvg) => {
       xmlList.push(blockGetListBoolean);
     }
 
-    const colourListVariables = workspace.getVariablesOfType("List Colour");
+    const colourListVariables = workspace.getVariableMap().getVariablesOfType("List Colour");
 
     if (colourListVariables.length > 0) {
       const blockColourListSetText =
