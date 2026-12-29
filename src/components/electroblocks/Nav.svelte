@@ -17,7 +17,7 @@
   } from "@mdi/js";
   import authStore from "../../stores/auth.store";
   import projectStore from "../../stores/project.store";
-  import { page } from "../../stores/page.store";
+  import { page } from "$app/state";
   import { isPathOnHomePage } from "../../helpers/is-path-on-homepage";
   import { resetWorkspace } from "../../core/blockly/helpers/workspace.helper";
   import { saveProject } from "../../firebase/db";
@@ -38,7 +38,7 @@
   let showSaveSuccess = $state(false);
 
   let params = $derived($projectStore.projectId ? `?projectid=${$projectStore.projectId}` : "");
-  let pathname = $derived($page.url.pathname);
+  let pathname = $derived(page.url.pathname);
   let isSimulatorActive = $derived(isPathOnHomePage(pathname));
   let isCodeActive = $derived(pathname.includes("/code"));
   let isUploadActive = $derived(pathname.includes("/arduino"));
