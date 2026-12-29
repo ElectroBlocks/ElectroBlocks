@@ -15,3 +15,5 @@ yarn-error.log
 .svelte-kit*
 build*
 AGENTS.md
+gitpush.sh
+
