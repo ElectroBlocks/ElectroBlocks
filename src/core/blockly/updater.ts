@@ -22,7 +22,7 @@ import {
   getBlocksByName,
 } from "./helpers/block.helper";
 import _ from "lodash";
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import { ArduinoComponentType } from "../frames/arduino.frame";
 
 export interface Updater {
@@ -69,19 +69,17 @@ const updateSetupSensorBlockLoopField = (
 const updateDisableBlock = (action: DisableBlock) => {
   const block = getBlockById(action.blockId);
 
-  if (block.isEnabled()) {
-    block.setEnabled(false);
-  }
+  block.setDisabledReason(true, ActionType.DISABLE_BLOCK);
 
-  block.setWarningText(action.warningText);
+  block.setWarningText(action.warningText, ActionType.DISABLE_BLOCK);
 };
 
 const updateEnableBlock = (action: EnableBlock) => {
   const block = getBlockById(action.blockId);
 
-  if (!block.isEnabled()) {
-    block.setEnabled(true);
-    block.setWarningText(null);
+  if (block.hasDisabledReason(ActionType.DISABLE_BLOCK)) {
+    block.setDisabledReason(false, ActionType.DISABLE_BLOCK);
+    block.setWarningText(null, ActionType.DISABLE_BLOCK);
   }
 };
 

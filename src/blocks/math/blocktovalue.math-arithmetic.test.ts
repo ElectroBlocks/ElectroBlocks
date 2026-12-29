@@ -6,7 +6,7 @@ import {
   createSetVariableBlockWithValue,
   createTestEvent,
 } from "../../tests/tests.helper";
-import Blockly, { Workspace, BlockSvg } from "blockly";
+import { Workspace, BlockSvg } from "blockly";
 import { VariableTypes } from "../../core/blockly/dto/variable.type";
 import type { BlockEvent } from "../../core/blockly/dto/event.type";
 import {
@@ -33,7 +33,7 @@ describe("math_arithmetic state factories", () => {
 
   it("math_arithmetic block should be able to add/subtract/multiply/divide 2 math_number blocks together", () => {
     arduinoBlock.setFieldValue("1", "LOOP_TIMES");
-    const variableNumTest = workspace.createVariable("num_test", "Number");
+    const variableNumTest = workspace.getVariableMap().createVariable("num_test", "Number");
     const setNumberBlock = workspace.newBlock(
       "variables_set_number"
     ) as BlockSvg;
@@ -84,7 +84,7 @@ describe("math_arithmetic state factories", () => {
       VariableTypes.NUMBER,
       2
     );
-    const variableNumTest = workspace.createVariable("num_test", "Number");
+    const variableNumTest = workspace.getVariableMap().createVariable("num_test", "Number");
     const setNumberBlock = workspace.newBlock(
       "variables_set_number"
     ) as BlockSvg;
@@ -137,7 +137,7 @@ describe("math_arithmetic state factories", () => {
 
   it("math_arithmetic block should be able to add add/subtract/multiply/divide if nothing is connectted to A or B", () => {
     arduinoBlock.setFieldValue("1", "LOOP_TIMES");
-    const variableNumTest = workspace.createVariable("num_test", "Number");
+    const variableNumTest = workspace.getVariableMap().createVariable("num_test", "Number");
     const setNumberBlock = workspace.newBlock(
       "variables_set_number"
     ) as BlockSvg;

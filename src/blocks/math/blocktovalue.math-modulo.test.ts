@@ -24,7 +24,7 @@ describe("math_modulo state factories", () => {
   });
 
   it("math_modulo block should be able to 2 math_number blocks together", () => {
-    const variableNumTest = workspace.createVariable("num_test", "Number");
+    const variableNumTest = workspace.getVariableMap().createVariable("num_test", "Number");
     const setNumberBlock = workspace.newBlock(
       "variables_set_number"
     ) as BlockSvg;
@@ -55,7 +55,7 @@ describe("math_modulo state factories", () => {
   });
 
   it("math_modulo block should be able to 2 variables blocks together", () => {
-    const variableNumTest = workspace.createVariable("num_test", "Number");
+    const variableNumTest = workspace.getVariableMap().createVariable("num_test", "Number");
     const setNumberBlock = workspace.newBlock(
       "variables_set_number"
     ) as BlockSvg;
@@ -110,7 +110,7 @@ describe("math_modulo state factories", () => {
   });
 
   it("math_modulo block should be able to modulus if nothing is connectted", () => {
-    const variableNumTest = workspace.createVariable("num_test", "Number");
+    const variableNumTest = workspace.getVariableMap().createVariable("num_test", "Number");
     const setNumberBlock = workspace.newBlock(
       "variables_set_number"
     ) as BlockSvg;

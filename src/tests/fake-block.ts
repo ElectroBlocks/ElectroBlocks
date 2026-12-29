@@ -1,6 +1,6 @@
-import Blockly from "blockly";
+import *  as FieldColorEv  from "@blockly/field-colour";
 
 // This is prevent the coloring stuff from rendering
-Blockly.FieldColour.prototype.doValueUpdate_ = function (newValue) {
+FieldColorEv.FieldColour.prototype['doValueUpdate_'] = function (newValue) {
   this.value_ = newValue;
 };

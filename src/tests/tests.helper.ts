@@ -10,7 +10,7 @@ import { getAllBlocks } from "../core/blockly/helpers/block.helper";
 import { transformBlock } from "../core/blockly/transformers/block.transformer";
 import { getAllVariables } from "../core/blockly/helpers/variable.helper";
 import { transformVariable } from "../core/blockly/transformers/variables.transformer";
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 
 export const createArduinoAndWorkSpace = (): [WorkspaceSvg, BlockSvg] => {
   const workspace = new Workspace() as WorkspaceSvg;
@@ -40,7 +40,7 @@ export const createSetVariableBlockWithValue = (
   type: VariableTypes,
   value: string | number | boolean | Color
 ) => {
-  const variableModel = workspace.createVariable(name, type);
+  const variableModel = workspace.getVariableMap().createVariable(name, type);
   if (type === VariableTypes.NUMBER) {
     const block = workspace.newBlock("variables_set_number");
     const valueBlock = workspace.newBlock("math_number");
@@ -85,7 +85,7 @@ export const createListSetupBlock = (
   type: VariableTypes,
   size: number
 ) => {
-  const variableModel = workspace.createVariable(name, type);
+  const variableModel = workspace.getVariableMap().createVariable(name, type);
   const block = createListBlockByType(type, workspace);
   block.setFieldValue(variableModel.getId(), "VAR");
   block.setFieldValue(size.toString(), "SIZE");

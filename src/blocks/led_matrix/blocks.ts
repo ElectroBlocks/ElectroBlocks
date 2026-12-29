@@ -1,4 +1,4 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import { selectBoardBlockly } from "../../core/microcontroller/selectBoard";
 import { COLOR_THEME } from "../../core/blockly/constants/colors";
 

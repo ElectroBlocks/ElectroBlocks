@@ -59,7 +59,7 @@ describe("text_join state factories", () => {
       .getInput("ADD2")
       .connection.connect(textBlock2.outputConnection);
 
-    const variableStringTest = workspace.createVariable(
+    const variableStringTest = workspace.getVariableMap().createVariable(
       "test_string",
       "String"
     );
@@ -87,7 +87,7 @@ describe("text_join state factories", () => {
     const textJoinBlock = workspace.newBlock("text_join") as BlockSvg;
     (textJoinBlock as any).itemCount_ = 3;
     (textJoinBlock as any).updateShape_();
-    const variableStringTest = workspace.createVariable(
+    const variableStringTest = workspace.getVariableMap().createVariable(
       "test_string",
       "String"
     );

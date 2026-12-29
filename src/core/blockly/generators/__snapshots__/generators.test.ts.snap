@@ -1,0 +1,148 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`joystick > generates the Arduino sketch > Generator uses a different joystick calculation 1`] = `
+"39 - // https://medium.com/@melaniechow/using-a-joystick-sensor-on-an-arduino-3498d7399464
+40 - // This function was inspired by this Article
+41 - int y = (analogRead(Y_PIN) * 4.9);
+42 - delay(50); // small pause needed between reading
+43 - int x = (analogRead(X_PIN) * 4.9 );
+44 - delay(50);
+45 - x = (x - 2457);
+46 - y = (y - 2541);
+47 - double val = atan2(y, x) * 180/3.14159265358979;
+48 - if (val < 0) {
+49 - val += 360;
+50 - }
+51 - //convert to a double
+52 - double new_x = x / 100.0;
+53 - double new_y = y / 100.0;
+54 - double distance = sqrt((new_x * new_x) + (new_y * new_y));
+55 - internal_variable_degrees = distance > 15 ? val : 0;
+56 - internal_variable_isJoyStickEngaged = distance > 15;
+57 - internal_variable_isJoystickButtonPressed = digitalRead(SW_PIN) == LOW;
+58 + int xRaw = analogRead(X_PIN);
+58 + int yRaw = analogRead(Y_PIN);
+58 + bool btnPressed = (digitalRead(SW_PIN) == LOW); // LOW means pressed
+58 + // 2. Center the values (-512 to 512)
+58 + int x = xRaw - 512;
+58 + int y = yRaw - 512;
+58 + // 3. Check if Engaged (Deadzone check)
+58 + // If the stick is moved more than 100 units from center
+58 + bool isEngaged = (abs(x) > 100 || abs(y) > 100);
+58 + // 4. Calculate 360 Degree Angle
+58 + float radians = atan2(y, x);
+58 + float degrees = radians * (180.0 / PI);
+58 + // Convert -180/180 to a clean 0-360
+58 + if (degrees < 0) degrees += 360;
+58 + internal_variable_degrees = isEngaged ? degrees : 0;
+58 + internal_variable_isJoyStickEngaged = isEngaged;
+58 + internal_variable_isJoystickButtonPressed = btnPressed;"
+`;
+
+exports[`led_matrix > generates the Python script > Repeat counter avoids collision with i 1`] = `
+"10 -   for i in range(1, 3 + 1):
+11 +   for i2 in range(1, 3 + 1):"
+`;
+
+exports[`lists/simple > generates the Arduino sketch > Arduino reference contains the variables example 1`] = `
+"2 - struct DevColor {
+3 - double red;
+4 - double green;
+5 - double blue;
+6 - };
+7 - int BLUE_PIN_1 = 9; // Define pin number for the blue LED
+8 - int RED_PIN_1 = 11; // Define pin number for the red LED
+9 - int GREEN_PIN_1 = 10; // Define pin number for the green LED
+10 - double num = 0;
+11 - String name = "";
+12 - boolean awesome = false;
+13 - struct DevColor deep_blue = {0, 0, 0};
+14 + boolean stopDebugging = false;
+14 + double i = 0;
+14 + double j = 0;
+14 + String animals[3];
+14 + double nums[5];
+18 - pinMode(RED_PIN_1, OUTPUT); // Set the red LED pin as an output
+19 - pinMode(GREEN_PIN_1, OUTPUT); // Set the green LED pin as an output
+20 - pinMode(BLUE_PIN_1, OUTPUT); // Set the blue LED pin as an output
+21 - pinMode(13, OUTPUT);  // Configures led pin as an output
+22 + for (i = 1; i <= 5; i += 1) {
+22 + nums[zeroIndexAdjustNumber(i)] = (i * 2);
+23 + animals[zeroIndexAdjustNumber(1)] = String("Fish");
+23 + animals[zeroIndexAdjustNumber(2)] = String("Cats");
+23 + animals[zeroIndexAdjustNumber(3)] = String("Mice");
+23 + }
+25 - deep_blue = { 0, 89, 255};
+26 - awesome = true;
+27 - name = String("Robo1000");
+28 - num = 33;
+29 - if ((num == 33)) {
+30 - digitalWrite(13, HIGH); // Set defined pin to HIGH (turn it on).
+31 + for (j = 1; j <= 3; j += 1) {
+31 + Serial.println(animals[zeroIndexAdjustNumber(j)]);
+31 + Serial.flush(); // Waits until outgoing buffer is empty
+31 + delay(200); // Wait for the given/defined milliseconds.
+32 - delay(1000); // Wait for the given/defined milliseconds.
+33 - Serial.println(String("Hi, ") + name);
+34 + for (j = 1; j <= 5; j += 1) {
+34 + Serial.println((double2string(nums[zeroIndexAdjustNumber(j)], 2)));
+35 - delay(1000); // Wait for the given/defined milliseconds.
+36 - if (awesome) {
+37 - digitalWrite(13, LOW); // Set defined pin to LOW (turn it off).
+38 + delay(200); // Wait for the given/defined milliseconds.
+39 - setLedColor(deep_blue); // Set the RGB LED colour.
+40 + delay(20000); // Wait for the given/defined milliseconds.
+41 - // Set the brightness of each LED based on the RGB color values provided
+42 - void setLedColor(DevColor color) {
+43 - analogWrite(RED_PIN_1, color.red);  // Adjust the red LED brightness
+44 - analogWrite(GREEN_PIN_1, color.green); // Adjust the green LED brightness
+45 - analogWrite(BLUE_PIN_1, color.blue); // Adjust the blue LED brightness
+46 + int zeroIndexAdjustNumber(double pos) {
+46 + pos = pos <= 0 ? 0 : pos;
+46 + return pos >= 1 ? pos - 1 : pos;
+46 + }
+46 + String double2string(double n, int ndec) {
+46 + String r = "";
+46 + int v = n;
+46 + r += v;     // whole number part
+46 + r += '.';   // decimal point
+46 + int i;
+46 + for (i = 0; i < ndec; i++) {
+46 + // iterate through each decimal digit for 0..ndec
+46 + n -= v;
+46 + n *= 10;
+46 + v = n;
+46 + r += v;
+46 + }
+46 + return r;"
+`;
+
+exports[`motor > generates the Arduino sketch > XML omits two stop and delay pairs 1`] = `
+"56 - moveMotor(1, 0, STOP);
+57 - delay(3000); // Wait for the given/defined milliseconds.
+63 - delay(3000); // Wait for the given/defined milliseconds.
+64 - moveMotor(2, 0, STOP);"
+`;
+
+exports[`motor > generates the Python script > XML omits two stop and delay pairs 1`] = `
+"10 -   eb.stop_motor(1)
+11 -   time.sleep(3) # Wait for the given/defined seconds.
+17 -   time.sleep(3) # Wait for the given/defined seconds.
+18 -   eb.stop_motor(2)"
+`;
+
+exports[`servos > generates the Python script > XML includes initial servo positions in setup 1`] = `
+"10 + def setup():
+10 +   eb.move_servo(8, 0) # Rotate servo position to 0 degrees
+10 +   eb.move_servo(7, 180) # Rotate servo position to 180 degrees
+10 + # Call Setup Function to do what the arduino does. Only gets called once.
+10 + setup()"
+`;
+
+exports[`text/upper_lower_case > generates the Arduino sketch > XML omits the unused text variable 1`] = `"2 - String text = "";"`;
+
+exports[`text/upper_lower_case > generates the Python script > XML omits the unused text variable 1`] = `"5 - text = """`;
+
+exports[`variables > generates the Arduino sketch > XML contains one fewer delay 1`] = `"40 - delay(1000); // Wait for the given/defined milliseconds."`;
+
+exports[`variables > generates the Python script > XML contains one fewer delay 1`] = `"33 -   time.sleep(1) # Wait for the given/defined seconds."`;

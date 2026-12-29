@@ -1,4 +1,4 @@
-import type { BlockSvg, VariableModel } from "blockly";
+import type { BlockSvg, IVariableModel, IVariableState, VariableModel } from "blockly";
 import { transformBlock } from "./block.transformer";
 import type { BlockEvent } from "../dto/event.type";
 import _ from "lodash";
@@ -7,7 +7,7 @@ import type { MicroControllerType } from "../../microcontroller/microcontroller"
 
 export const transformEvent = (
   blocks: BlockSvg[],
-  variables: VariableModel[],
+  variables: IVariableModel<IVariableState>[],
   event: Object | any,
   microcontrollerType: MicroControllerType
 ): BlockEvent => {

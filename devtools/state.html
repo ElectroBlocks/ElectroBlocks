@@ -1,0 +1,197 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ElectroBlocks State</title>
+<style>
+  :root { color-scheme: light dark; font: 14px/1.5 system-ui }
+  body { margin: 0 16px }
+  header { position: sticky; top: 0; background: Canvas; display: flex; align-items: center; gap: 6px; padding: 8px 0; z-index: 1; flex-wrap: wrap }
+  select { width: 100%; padding: 8px; margin-bottom: 12px }
+  button { cursor: pointer; padding: 3px 7px; font-size: 12px }
+  #fold { margin-left: auto }
+  details { border-top: 1px solid #8885; padding: 10px 0 }
+  summary { cursor: pointer; font-weight: 600 }
+  .tree { font: 12px/1.5 ui-monospace, monospace; overflow-wrap: anywhere; margin-top: 6px }
+  .tree details { border: 0; padding: 0 }
+  .tree summary { font-weight: normal }
+  .tree .array > summary { display: flex; align-items: center; gap: 5px; white-space: nowrap }
+  .array > summary::before { content: "▸"; color: light-dark(#087765, #62dfbc) }
+  .array[open] > summary::before { content: "▾" }
+  .array > summary::after { content: "Show"; opacity: .75; font: 11px system-ui }
+  .array[open] > summary::after { content: "Hide" }
+  .array > summary .key { overflow: hidden; text-overflow: ellipsis }
+  .tree summary:hover { background: #8882 }
+  .tree details > div { margin-left: 7px; padding-left: 14px; border-left: 1px solid #8885 }
+  .leaf { padding-left: 15px; white-space: pre-wrap }
+  .value { color: light-dark(#7043af, #c1a3ff) }
+  .string { color: light-dark(#087765, #62dfbc) }
+  .size { opacity: .7 }
+  time { color: light-dark(#087765, #62dfbc) }
+</style>
+<header><strong>ElectroBlocks</strong><time></time><button id="fold">Collapse arrays</button><button id="pause">Pause</button></header>
+<p>Open the ElectroBlocks editor in another tab on this origin, or reload the editor.</p>
+<select aria-label="Mounted component"></select>
+<main></main>
+<details><summary>Recent changes</summary><ol></ol></details>
+<script>
+  const channel = new BroadcastChannel('electroblocks-state');
+  const button = document.querySelector('#pause');
+  document.querySelector('#fold').onclick = () => {
+    for (const array of document.querySelectorAll('.tree .array[open]')) array.open = false;
+  };
+  const status = document.querySelector('time');
+  const hint = document.querySelector('p');
+  const log = document.querySelector('ol');
+  const panels = new Map();
+  // Reuse rows by key so live updates preserve expanded branches and focus.
+  function renderRows(container, value, start = 0, end = value?.length) {
+    const rows = new Map(Array.from(container.children, row => [row.dataset.key, row]));
+    function row(key, item, rangeEnd, rangeStart = 0) {
+      const branch = item !== null && typeof item === 'object';
+      const tag = branch ? 'details' : 'div';
+      let el = rows.get(key);
+      rows.delete(key);
+      if (el?.localName !== tag) {
+        const old = el;
+        el = document.createElement(tag);
+        el.dataset.key = key;
+        if (old) old.replaceWith(el);
+        else container.append(el);
+        const label = branch ? document.createElement('summary') : el;
+        const name = document.createElement('span');
+        name.className = 'key';
+        name.textContent = key + (rangeEnd ? '' : ': ');
+        label.append(name, document.createElement('span'));
+        if (branch) el.append(label, document.createElement('div'));
+        else el.className = 'leaf';
+      }
+      const span = el.querySelector('.key + span');
+      if (!branch) {
+        span.className = typeof item === 'string' ? 'string' : 'value';
+        span.textContent = JSON.stringify(item) ?? String(item);
+        return;
+      }
+      const isArray = Array.isArray(item) && !rangeEnd;
+      if (isArray && !el.classList.contains('array')) el.open = false;
+      el.classList.toggle('array', isArray);
+      span.className = 'size';
+      span.textContent = rangeEnd ? '' : Array.isArray(item)
+        ? 'Array(' + item.length + ')' : '{' + Object.keys(item).length + '}';
+      const update = () => {
+        if (el.open) renderRows(el.lastElementChild, item, rangeStart, rangeEnd);
+        else el.lastElementChild.replaceChildren();
+      };
+      el.ontoggle = update;
+      update();
+    }
+
+    if (Array.isArray(value)) {
+      if (end - start > 50) {
+        for (let i = start; i < end; i += 50) {
+          const limit = Math.min(end, i + 50);
+          row('[' + i + '…' + (limit - 1) + ']', value, limit, i);
+        }
+      } else {
+        for (let i = start; i < end; i++) row(String(i), value[i]);
+      }
+    } else if (value && typeof value === 'object') {
+      for (const [key, item] of Object.entries(value)) row(key, item);
+    } else {
+      row('value', value);
+    }
+    for (const unused of rows.values()) unused.remove();
+  }
+
+  const picker = document.querySelector('select');
+  let options = '';
+  picker.onchange = () => {
+    const component = panels.get('Component');
+    if (component) {
+      component.tree.replaceChildren();
+      component.json = undefined;
+    }
+    log.replaceChildren();
+    poll();
+  };
+  let paused = false;
+  let source;
+  let lastSeen = 0;
+
+  function poll() {
+    if (paused || document.hidden) return;
+    if (Date.now() - lastSeen > 3000) {
+      hint.hidden = false;
+      status.textContent = 'Waiting';
+      source = undefined;
+    }
+    channel.postMessage({ type: 'inspect', source, id: Number(picker.value) });
+  }
+
+  button.onclick = () => {
+    paused = !paused;
+    picker.disabled = paused;
+    button.textContent = paused ? 'Resume' : 'Pause';
+    status.textContent = paused ? 'Paused' : 'Connecting';
+    poll();
+  };
+
+  channel.onmessage = ({ data }) => {
+    if (paused || !data?.sections || (source && source !== data.source)) return;
+    if (!source) {
+      source = data.source;
+      options = '';
+      log.replaceChildren();
+      panels.clear();
+      document.querySelector('main').replaceChildren();
+    }
+    lastSeen = Date.now();
+    hint.hidden = true;
+    status.textContent = 'Live';
+    const key = JSON.stringify(data.components);
+    if (options !== key) {
+      options = key;
+      const previous = picker.selectedOptions[0]?.dataset.path;
+      const list = data.components.sort((a, b) => a.path.localeCompare(b.path));
+      const selected = list.find(c => c.id === Number(picker.value) && c.path === previous)
+        ?? list.find(c => c.path === previous)
+        ?? list.find(c => c.path.endsWith('/Player.svelte'))
+        ?? list[0];
+      picker.replaceChildren(...list.map(({ id, path }) => {
+        const option = new Option(path + ' #' + id, id);
+        option.dataset.path = path;
+        return option;
+      }));
+      picker.value = selected.id;
+      if (selected.id !== data.id) picker.onchange();
+    }
+    if (data.id !== Number(picker.value)) return;
+    const changed = [];
+    for (const [name, value] of Object.entries(data.sections)) {
+      let panel = panels.get(name);
+      if (!panel) {
+        const section = document.createElement('details');
+        section.open = name === 'Component' || name === 'Simulation';
+        const title = document.createElement('summary');
+        title.textContent = name;
+        const tree = document.createElement('div');
+        tree.className = 'tree';
+        section.append(title, tree);
+        document.querySelector('main').append(section);
+        panel = { tree };
+        panels.set(name, panel);
+      }
+      const json = JSON.stringify(value);
+      if (panel.json === json) continue;
+      if (panel.json) changed.push(name);
+      panel.json = json;
+      renderRows(panel.tree, value);
+    }
+    if (changed.length) {
+      const item = document.createElement('li');
+      item.textContent = new Date().toLocaleTimeString() + ' · ' + changed.join(', ');
+      log.prepend(item);
+      if (log.children.length > 30) log.lastChild.remove();
+    }
+  };
+  setInterval(poll, 500);
+  poll();
+</script>

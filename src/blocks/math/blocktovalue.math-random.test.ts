@@ -24,7 +24,7 @@ describe("math_random_int state factories", () => {
 
   it("math_random_int block should be able to generate random numbers", () => {
     arduinoBlock.setFieldValue("1", "LOOP_TIMES");
-    const variableNumTest = workspace.createVariable("num_test", "Number");
+    const variableNumTest = workspace.getVariableMap().createVariable("num_test", "Number");
     const setNumberBlock = workspace.newBlock(
       "variables_set_number"
     ) as BlockSvg;
@@ -55,7 +55,7 @@ describe("math_random_int state factories", () => {
 
   it("math_random_int block should be able to generate random numbers", () => {
     arduinoBlock.setFieldValue("1", "LOOP_TIMES");
-    const variableNumTest = workspace.createVariable("num_test", "Number");
+    const variableNumTest = workspace.getVariableMap().createVariable("num_test", "Number");
     const setNumberBlock = workspace.newBlock(
       "variables_set_number"
     ) as BlockSvg;

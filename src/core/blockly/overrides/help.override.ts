@@ -1,4 +1,4 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import { goto } from "$app/navigation";
 /**
  * Load the block's help page in a new window.

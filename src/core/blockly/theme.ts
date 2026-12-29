@@ -1,7 +1,8 @@
 import { COLOR_THEME } from './constants/colors';
-import type { BlocklyThemeOptions } from 'blockly';
+import { Theme } from 'blockly';
 
-export const theme: BlocklyThemeOptions = {
+export const theme = Theme.defineTheme("default", {
+  name: "default",
   blockStyles: {
     logic_blocks: {
       colourPrimary: COLOR_THEME.CONTROL,
@@ -52,4 +53,4 @@ export const theme: BlocklyThemeOptions = {
       hat: '',
     },
   },
-};
+});

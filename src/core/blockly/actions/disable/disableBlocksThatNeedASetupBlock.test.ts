@@ -49,7 +49,7 @@ describe("disableBlocksThatNeedASetupBlock", () => {
 
   it("if setup block is disabled then it should disable blocks that require it", () => {
     const setupBlock = workspace.newBlock("message_setup");
-    setupBlock.setEnabled(false);
+    setupBlock.setDisabledReason(true, "test");
     workspace.newBlock("arduino_send_message");
 
     const event = createTestEvent(arduinoBlock.id);

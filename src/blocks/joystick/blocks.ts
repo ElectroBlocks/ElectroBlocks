@@ -1,4 +1,5 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
+import { FieldAngle } from "@blockly/field-angle";
 import { COLOR_THEME } from "../../core/blockly/constants/colors";
 import loopTimes from "../../core/blockly/helpers/looptimes";
 import { selectBoardBlockly } from "../../core/microcontroller/selectBoard";
@@ -37,7 +38,7 @@ Blockly.Blocks["joystick_setup"] = {
       .appendField(new Blockly.FieldCheckbox("TRUE"), "ENGAGED");
     this.appendDummyInput()
       .appendField("Degree")
-      .appendField(new Blockly.FieldAngle(0), "DEGREE");
+      .appendField(new FieldAngle(0), "DEGREE");
     this.appendDummyInput()
       .appendField("Button Pressed")
       .appendField(new Blockly.FieldCheckbox("TRUE"), "BUTTON_PRESSED");      

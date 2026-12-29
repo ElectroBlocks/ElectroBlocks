@@ -1,5 +1,5 @@
 import { ProgramConfig, upload, WebSerialPortPromise } from "@duinoapp/upload-multitool";
-import config from "../../env";
+import config from "app-config";
 import { MicroControllerType } from "../microcontroller/microcontroller";
 import { filter } from "lodash";
 import { ArduinoUsbFilters } from "../../stores/arduino.store";

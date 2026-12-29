@@ -1,5 +1,5 @@
 import type { WorkspaceSvg } from "blockly";
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import {
   createBlock,
   connectToArduinoBlock,
@@ -96,10 +96,10 @@ export const registerVariableMenu = (workspace: WorkspaceSvg) => {
 
     const blockList = Blockly.Variables.flyoutCategoryBlocks(workspace);
     xmlList = xmlList.concat(blockList);
-    const numVariables = workspace.getVariablesOfType("Number");
-    const stringVariables = workspace.getVariablesOfType("String");
-    const boolVariables = workspace.getVariablesOfType("Boolean");
-    const colourVariables = workspace.getVariablesOfType("Colour");
+    const numVariables = workspace.getVariableMap().getVariablesOfType("Number");
+    const stringVariables = workspace.getVariableMap().getVariablesOfType("String");
+    const boolVariables = workspace.getVariableMap().getVariablesOfType("Boolean");
+    const colourVariables = workspace.getVariableMap().getVariablesOfType("Colour");
     const xmlSerializer = new XMLSerializer();
     const parser = new DOMParser();
 

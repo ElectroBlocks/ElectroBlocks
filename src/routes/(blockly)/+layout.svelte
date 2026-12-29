@@ -2,12 +2,12 @@
   import { onMount, tick } from 'svelte';
   import _ from 'lodash';
   import { getAuth, onAuthStateChanged } from 'firebase/auth';
-  import config from '../../env';
+  import config from 'app-config';
   import { isPathOnHomePage } from '../../helpers/is-path-on-homepage';
   import Nav from '../../components/electroblocks/Nav.svelte';
   import Blockly from '../../components/electroblocks/Blockly.svelte';
   import { resizeStore } from '../../stores/resize.store';
-  import { page } from '$app/stores';
+  import { page } from '../../stores/page.store';
   import authStore from '../../stores/auth.store';
   import projectStore from '../../stores/project.store';
   import { getFile, getProject } from '../../firebase/db';

@@ -1,4 +1,4 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 
 /**
  * Construct the blocks required by the flyout for the procedure category.

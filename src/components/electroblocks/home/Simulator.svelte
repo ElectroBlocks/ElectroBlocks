@@ -16,7 +16,7 @@
   import { wait } from '../../../helpers/wait';
   import { arduinoComponentStateToId } from '../../../core/frames/arduino-component-id';
   import { centerCircuit } from '../../../core/virtual-circuit/centerCircuit';
-  import { page } from '$app/stores';
+  import { page } from '../../../stores/page.store';
   import { SimulatorMode, simulatorStore } from '../../../stores/arduino.store';
 
 

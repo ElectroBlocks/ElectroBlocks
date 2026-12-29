@@ -1,4 +1,5 @@
-import Blockly from "blockly";
+import * as Blockly from "blockly";
+import *  as FieldColorEv  from "@blockly/field-colour";
 import { COLOR_THEME } from "../../core/blockly/constants/colors";
 import { selectBoardBlockly } from "../../core/microcontroller/selectBoard";
 
@@ -8,7 +9,7 @@ Blockly.Blocks["led"] = {
       .appendField(new Blockly.FieldImage("./blocks/led/led.png", 15, 15))
       .appendField("Turn a ")
       .appendField(
-        new Blockly.FieldColour("red", null, {
+        new FieldColorEv.FieldColour("red", null, {
           colourOptions: [
             "#ff0000",
             "#008000",
@@ -50,7 +51,7 @@ Blockly.Blocks["led_fade"] = {
       .appendField(new Blockly.FieldImage("./blocks/led/led.png", 15, 15))
       .appendField("Fade a")
       .appendField(
-        new Blockly.FieldColour("red", null, {
+        new FieldColorEv.FieldColour("red", null, {
           colourOptions: [
             "#ff0000",
             "#008000",

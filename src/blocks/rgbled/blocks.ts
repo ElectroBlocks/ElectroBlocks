@@ -1,4 +1,5 @@
-import Blockly from "blockly";
+import { FieldColour } from "@blockly/field-colour";
+import * as Blockly from "blockly";
 import { COLOR_THEME } from "../../core/blockly/constants/colors";
 import { selectBoardBlockly } from "../../core/microcontroller/selectBoard";
 
@@ -64,7 +65,7 @@ const set_color_led = {
       .appendField("Set RGB LED's Color ");
 
     this.appendDummyInput("WHICH_COMPONENT")
-      .setAlign(Blockly.ALIGN_RIGHT)
+      .setAlign(Blockly.inputs.Align.RIGHT)
       .appendField("Which Led: ")
       .appendField(
         new Blockly.FieldDropdown([
@@ -75,7 +76,7 @@ const set_color_led = {
       );
 
     this.appendValueInput("COLOR")
-      .setAlign(Blockly.ALIGN_RIGHT)
+      .setAlign(Blockly.inputs.Align.RIGHT)
       .appendField("Set Color: ");
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
@@ -92,7 +93,7 @@ const set_simple_color_led = {
       .appendField("Simple RGB Led's Color ");
 
     this.appendDummyInput("WHICH_COMPONENT")
-      .setAlign(Blockly.ALIGN_RIGHT)
+      .setAlign(Blockly.inputs.Align.RIGHT)
       .appendField("Which Led: ")
       .appendField(
         new Blockly.FieldDropdown([
@@ -103,9 +104,9 @@ const set_simple_color_led = {
       );
     this.appendDummyInput("COLOR")
       .appendField("Set Color: ")
-      .setAlign(Blockly.ALIGN_RIGHT)
+      .setAlign(Blockly.inputs.Align.RIGHT)
       .appendField(
-        new Blockly.FieldColour("red", null, {
+        new FieldColour("red", null, {
           colourOptions: ["#ff0000", "#00ff00", "#0000ff", "#000000"],
         }),
         "COLOR"

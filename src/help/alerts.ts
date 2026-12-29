@@ -1,5 +1,5 @@
 import swal from "sweetalert";
-export const onErrorMessage = (message: string, e, title: string = "") => {
+export const onErrorMessage = (message: string, e: unknown = message, title: string = "") => {
   swal(title == "" ? "Opps" : title, message, "error");
   console.error(e);
 };

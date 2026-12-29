@@ -15,7 +15,7 @@
   import { wait } from "../../helpers/wait";
   import { onConfirm, onErrorMessage } from "../../help/alerts";
   import { goto } from "$app/navigation";
-  import { page } from "$app/stores";
+  import { page } from "../../stores/page.store";
   import { tooltip } from "../../helpers/tooltip.action";
   import Icon from "../Icon.svelte";
   import { mdiCarSettings, mdiCodeBraces, mdiCodeBracesBox, mdiCogOutline, mdiDownload, mdiFile, mdiFloppy, mdiFolder, mdiFolderOpen, mdiGaugeEmpty, mdiInformation, mdiLightningBolt, mdiLogin, mdiLogout, mdiMemory, mdiMonitor, mdiWrench } from "@mdi/js";
@@ -49,7 +49,7 @@
       await saveProject($projectStore.project, $projectStore.projectId);
       projectStore.set({ projectId: null, project: null });
       await goto("/");
-      resetWorkspace();
+      await resetWorkspace();
     } catch (e) {
       onErrorMessage("Error saving your project please try agian.", e);
     }
@@ -63,7 +63,7 @@
       return;
     }
 
-    resetWorkspace();
+   await resetWorkspace();
   }
 
   async function onSaveClick() {

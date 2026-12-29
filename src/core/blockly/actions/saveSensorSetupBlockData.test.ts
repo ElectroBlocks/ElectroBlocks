@@ -1,7 +1,8 @@
 import { describe, it, beforeEach, afterEach, expect } from "vitest";
 
 import "../blocks";
-import Blockly, { Workspace } from "blockly";
+import * as Blockly from "blockly";
+import { Workspace } from "blockly";
 import { getAllBlocks } from "../helpers/block.helper";
 import _ from "lodash";
 import type { BlockEvent } from "../dto/event.type";

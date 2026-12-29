@@ -42,7 +42,7 @@ describe("math_round state factories", () => {
     stringToNumberBlock
       .getInput("VALUE")
       .connection.connect(getVariableTextBlock.outputConnection);
-    const variableNumTest = workspace.createVariable("num_test", "Number");
+    const variableNumTest = workspace.getVariableMap().createVariable("num_test", "Number");
     const setNumberBlock = workspace.newBlock(
       "variables_set_number"
     ) as BlockSvg;
@@ -64,7 +64,7 @@ describe("math_round state factories", () => {
 
   it("should be able to string_to_number if no block is connected", () => {
     const stringToNumberBlock = workspace.newBlock("string_to_number");
-    const variableNumTest = workspace.createVariable("num_test", "Number");
+    const variableNumTest = workspace.getVariableMap().createVariable("num_test", "Number");
     const setNumberBlock = workspace.newBlock(
       "variables_set_number"
     ) as BlockSvg;

@@ -1,5 +1,5 @@
 import { selectBoardBlockly } from "../../core/microcontroller/selectBoard";
-import Blockly from "blockly";
+import * as Blockly from "blockly";
 import { COLOR_THEME } from "../../core/blockly/constants/colors";
 
 Blockly.Blocks["analog_write"] = {
@@ -15,7 +15,7 @@ Blockly.Blocks["analog_write"] = {
       );
     this.appendValueInput("WRITE_VALUE")
       .setCheck("Number")
-      .setAlign(Blockly.ALIGN_RIGHT)
+      .setAlign(Blockly.inputs.Align.RIGHT)
       .appendField("Power");
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
