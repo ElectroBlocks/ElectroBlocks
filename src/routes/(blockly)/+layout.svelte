@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import _ from 'lodash';
+  import { getAuth, onAuthStateChanged } from 'firebase/auth';
+  import config from 'app-config';
   import { isPathOnHomePage } from '../../helpers/is-path-on-homepage';
   import Nav from '../../components/electroblocks/Nav.svelte';
   import Blockly from '../../components/electroblocks/Blockly.svelte';

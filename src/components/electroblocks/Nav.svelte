@@ -23,6 +23,8 @@
   import { saveProject } from "../../firebase/db";
   import { wait } from "../../helpers/wait";
   import { onConfirm, onErrorMessage } from "../../help/alerts";
+  import { goto } from "$app/navigation";
+  import { page } from "../../stores/page.store";
   import { tooltip } from "../../helpers/tooltip.action";
   import Icon from "../Icon.svelte";
   import AccountMenu from "../auth/AccountMenu.svelte";
@@ -68,6 +70,15 @@
       }
       return;
     }
+    try {
+      await saveProject($projectStore.project, $projectStore.projectId);
+      projectStore.set({ projectId: null, project: null });
+      await goto("/");
+      await resetWorkspace();
+    } catch (e) {
+      onErrorMessage("Error saving your project please try agian.", e);
+    }
+  }
 
     const confirmNewFile = await onConfirm(
       "You are creating a new file, which will erase your current workspace. Would you like to continue?"
@@ -76,7 +87,7 @@
       return;
     }
 
-    await resetWorkspace();
+   await resetWorkspace();
   }
 
   async function onSaveClick() {
