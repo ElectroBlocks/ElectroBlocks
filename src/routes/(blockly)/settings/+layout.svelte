@@ -1,26 +1,35 @@
 <script lang="ts">
-  import { FormGroup, Input, Label } from '@sveltestrap/sveltestrap';
+  import type { Snippet } from "svelte";
+  import { goto } from "$app/navigation";
+  import { page } from "../../../stores/page.store";
 
-  export let segment;
-  import { goto } from '$app/navigation';;
-  import { onMount } from 'svelte';
-  let value;
-  async function navigate(e) {
-    await goto(e.target.value);
-  }
+  let { children }: { children: Snippet } = $props();
 
-  onMount(() => {
-    // This is to fix the drop down box
-    value = segment ? '/settings/' + segment : '/settings';
-    //selectBox.value = value;
+  const settingsRoutes = [
+    { value: "/settings", label: "Circuit" },
+    { value: "/settings/myprofile", label: "My Profile" },
+    { value: "/settings/about", label: "About" },
+    { value: "/settings/support", label: "Support" },
+    { value: "/settings/feature-request", label: "Feature Requests" },
+    { value: "/settings/bugs", label: "Report a bug" },
+    { value: "/settings/privacy-policy", label: "Privacy Policy" },
+  ];
+
+  let currentValue = $derived.by(() => {
+    const normalized = $page.url.pathname.replace(/\/+$/, "") || "/settings";
+    const match = settingsRoutes.find((route) => route.value === normalized);
+    return match ? match.value : "/settings";
   });
 
-  $: if (segment) {
-    value = segment ? '/settings/' + segment : '/settings';
+  async function navigate(event: Event) {
+    const target = event.currentTarget as HTMLSelectElement;
+    if (target.value) {
+      await goto(target.value);
+    }
   }
 </script>
 
-<main class="container-fluid">
+<main class="container-fluid settings-shell">
   <div class="row">
     <div class="col">
       <h2>Settings</h2>
@@ -28,37 +37,43 @@
   </div>
   <div class="row">
     <div class="col">
-      <FormGroup>
-        <Label for="exampleSelect">Navigation</Label>
-        <Input
-          bind:value
-          type="select"
-          name="select"
-          on:change={navigate}
-          id="exampleSelect"
+      <div class="settings-nav-group">
+        <label for="settings-nav-select">Navigation</label>
+        <select
+          id="settings-nav-select"
+          class="form-select"
+          value={currentValue}
+          onchange={navigate}
         >
-          <option value="/settings">Circuit</option>
-          <option value="/settings/myprofile">My Profile</option>
-          <option value="/settings/about">About</option>
-          <option value="/settings/support">Support</option>
-          <option value="/settings/feature-request">Feature Requests</option>
-          <option value="/settings/bugs">Report a bug</option>
-
-          <option value="/settings/privacy-policy">Privacy Policy</option>
-        </Input>
-      </FormGroup>
+          {#each settingsRoutes as route}
+            <option value={route.value}>{route.label}</option>
+          {/each}
+        </select>
+      </div>
     </div>
   </div>
   <hr />
 
-  <slot />
+  {@render children()}
 </main>
 
 <style>
-  main {
-    overflow-y: hidden;
+  .settings-shell {
+    overflow-y: visible;
     overflow-x: hidden;
     margin-top: 10px;
     margin-bottom: 10px;
+  }
+
+  .settings-nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .settings-nav-group label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #272d47;
   }
 </style>

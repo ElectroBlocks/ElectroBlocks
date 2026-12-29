@@ -1,8 +1,6 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import _ from 'lodash';
-  import { getAuth, onAuthStateChanged } from 'firebase/auth';
-  import config from 'app-config';
   import { isPathOnHomePage } from '../../helpers/is-path-on-homepage';
   import Nav from '../../components/electroblocks/Nav.svelte';
   import Blockly from '../../components/electroblocks/Blockly.svelte';
@@ -13,8 +11,6 @@
   import { getFile, getProject } from '../../firebase/db';
   import { loadProject } from '../../core/blockly/helpers/workspace.helper';
   import swal from 'sweetalert';
-  import { initializeAnalytics } from 'firebase/analytics';
-  import { initializeApp } from 'firebase/app';
 
 
   let showScrollOnRightSide = false;
@@ -109,68 +105,61 @@
     }, 5);
   }
 
-  onMount(async () => {
-    // Initialize Firebase
-    const app = initializeApp(config.firebase);
-    initializeAnalytics(app);
+  const unsubscribes: Array<() => void> = [];
 
+  onMount(() => {
     localStorage.removeItem('no_alert');
     // Wrapped in an onMount because we don't want it executed by the server
-    page.subscribe(({ url }) => {
-      if (
-        ['open', 'settings', 'lessons', 'code'].reduce((found, value) => {
-          return found || url.pathname.indexOf(value) >= 0;
-        }, false)
-      ) {
-        showScrollOnRightSide = true;
-      } else {
-        showScrollOnRightSide = false;
-      }
-      resizeHeight();
-    });
+    unsubscribes.push(
+      page.subscribe(({ url }) => {
+        if (
+          ['open', 'settings', 'lessons', 'code', 'login'].reduce((found, value) => {
+            return found || url.pathname.indexOf(value) >= 0;
+          }, false)
+        ) {
+          showScrollOnRightSide = true;
+        } else {
+          showScrollOnRightSide = false;
+        }
+        resizeHeight();
+      })
+    );
 
-    const auth = getAuth();
+    unsubscribes.push(
+      authStore.subscribe(async (auth) => {
+        const projectId = $page.url.searchParams.get('projectid');
+        if (
+          !auth.isLoggedIn ||
+          !auth.uid ||
+          !projectId ||
+          $projectStore.projectId === projectId
+        ) {
+          return;
+        }
 
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        authStore.set({
-          isLoggedIn: false,
-          uid: null,
-          firebaseControlled: true,
-        });
-        return;
-      }
+        swal({
+          title: 'Loading your project',
+          allowEscapeKey: false,
+          allowOutsideClick: false,
+          onOpen: () => {
+            (swal as any).showLoading();
+          },
+        } as any);
 
-      authStore.set({
-        isLoggedIn: true,
-        uid: user.uid,
-        firebaseControlled: true,
-      });
+        try {
+          const project = await getProject(projectId);
+          const file = await getFile(projectId, auth.uid);
+          await loadProject(file);
+          projectStore.set({ project, projectId });
+        } finally {
+          swal.close();
+        }
+      })
+    );
+  });
 
-      if (
-        $projectStore.projectId === $page.url.searchParams.get('projectid') ||
-        !$page.url.searchParams.get('projectid') 
-      ) {
-        return;
-      }
-
-      swal({
-        title: 'Loading your project',
-        allowEscapeKey: false,
-        allowOutsideClick: false,
-        onOpen: () => {
-          (swal as any).showLoading();
-        },
-      } as any);
-
-      const project = await getProject($page.url.searchParams.get('projectid'));
-      const file = await getFile($page.url.searchParams.get('projectid'), $authStore.uid);
-      loadProject(file);
-      projectStore.set({ project, projectId: $page.url.searchParams.get('projectid') });
-      
-      swal.close();
-      return;
-    });
+  onDestroy(() => {
+    unsubscribes.forEach((unsub) => unsub());
   });
 </script>
 
