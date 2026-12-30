@@ -28,13 +28,16 @@
   } from "../../../stores/arduino.store";
   import Icon from "../../Icon.svelte";
   import {
-    mdiCogClockwise,
+    mdiAlertOutline,
     mdiEjectOutline,
-    mdiFastForwardOutline,
     mdiFlash,
-    mdiPlayCircle,
-    mdiStopCircle,
-    mdiUploadCircleOutline,
+    mdiLoading,
+    mdiPlay,
+    mdiRepeat,
+    mdiSkipNext,
+    mdiSkipPrevious,
+    mdiStop,
+    mdiUpload,
   } from "@mdi/js";
   import {
     generateNewFramesWithLoop,
@@ -77,6 +80,10 @@
   $: disablePlayer = frames.length === 0;
   $: canUploadFirmware =
     $simulatorStore == SimulatorMode.LIVE && successfullyCompiledInLiveMode;
+  $: scrubProgress =
+    frames.length > 1
+      ? Math.min(100, Math.max(0, (frameNumber / (frames.length - 1)) * 100))
+      : 0;
 
   unsubscribes.push(
     currentStepStore.subscribe((state) => {
@@ -476,328 +483,481 @@ You'll see messages and results on this page.`);
   });
 </script>
 
-{#if $portStateStoreSub != PortState.CONNECTING && $simulatorStore == SimulatorMode.VIRTUAL}
-  {#if !isContinuous}
-    <div id="slide-container">
-      <input
-        on:change={moveSlider}
-        type="range"
-        min="0"
-        disabled={frames.length === 0 || playing || isContinuous}
-        bind:value={frameNumber}
-        max={frames.length === 0 ? 0 : frames.length - 1}
-        class="slider"
-        id="scrub-bar"
-      />
+<div class="player-shell">
+  {#if $portStateStoreSub != PortState.CONNECTING && $simulatorStore == SimulatorMode.VIRTUAL}
+    {#if !isContinuous}
+      <div id="slide-container" class="scrubber-row">
+        <input
+          on:input={moveSlider}
+          on:change={moveSlider}
+          type="range"
+          min="0"
+          disabled={frames.length === 0 || playing || isContinuous}
+          bind:value={frameNumber}
+          max={frames.length === 0 ? 0 : frames.length - 1}
+          style="--scrub-pct: {scrubProgress}%;"
+          class="slider"
+          id="scrub-bar"
+          aria-label="Simulation step scrubber"
+        />
+        <span class="step-readout">
+          {frames.length === 0 ? "0 / 0" : `${Math.min(frameNumber + 1, frames.length)} / ${frames.length}`}
+        </span>
+      </div>
+    {/if}
+
+    <div
+      id="video-controls-container"
+      class:disable={disablePlayer}
+      class="controls-bar"
+    >
+      <div class="controls-spacer" aria-hidden="true"></div>
+
+      <div id="main-player" class="transport-group" role="group" aria-label="Simulation playback controls">
+        <button
+          type="button"
+          class="transport-btn"
+          title="Previous Step"
+          aria-label="Previous Step"
+          disabled={disablePlayer || playing || isContinuous || frameNumber <= 0}
+          on:click={prev}
+          id="video-debug-backward"
+        >
+          <Icon path={mdiSkipPrevious} size={20} />
+        </button>
+
+        <button
+          type="button"
+          class={["transport-btn", "primary-play", { playing }]}
+          title={playing ? "Stop" : "Play"}
+          aria-label={playing ? "Stop simulation" : "Play simulation"}
+          disabled={disablePlayer}
+          on:click={play}
+          id="video-debug-play"
+        >
+          <Icon path={playing ? mdiStop : mdiPlay} size={22} />
+        </button>
+
+        <button
+          type="button"
+          class="transport-btn"
+          title="Next Step"
+          aria-label="Next Step"
+          disabled={disablePlayer || playing || isContinuous || frameNumber >= frames.length - 1}
+          on:click={next}
+          id="video-debug-forward"
+        >
+          <Icon path={mdiSkipNext} size={20} />
+        </button>
+
+        <button
+          type="button"
+          class={["transport-btn", "repeat-btn", { active: isContinuous }]}
+          title={isContinuous ? "Continuous Loop On" : "Continuous Loop Off"}
+          aria-label="Toggle continuous loop"
+          aria-pressed={isContinuous}
+          disabled={disablePlayer || playing}
+          on:click={async () => {
+            if (playing) return;
+            if (isContinuous) {
+              isContinuous = false;
+              frames = $frameStore.frames;
+              await resetPlayer();
+            } else {
+              isContinuous = true;
+            }
+          }}
+        >
+          <Icon path={mdiRepeat} size={18} />
+        </button>
+      </div>
+
+      <div id="side-options" class="hardware-actions">
+        {#if !$frameStore.error}
+          <button
+            type="button"
+            class="hw-btn live"
+            title="Switch to Live Hardware Mode"
+            aria-label="Live Mode"
+            on:click={goToLiveMode}
+          >
+            <Icon path={mdiFlash} size={17} />
+            <span class="hw-label">Live</span>
+          </button>
+          <button
+            type="button"
+            class="hw-btn upload"
+            title="Upload Code to Arduino"
+            aria-label="Upload Code"
+            on:click={uploadCode}
+          >
+            <Icon path={mdiUpload} size={17} />
+            <span class="hw-label">Upload</span>
+          </button>
+        {/if}
+      </div>
+    </div>
+  {:else if $portStateStoreSub == PortState.CONNECTING}
+    <div class="live-bar connecting">
+      <Icon spinning={true} size={20} path={mdiLoading} />
+      <span>Connecting to Arduino...</span>
+    </div>
+  {:else if $simulatorStore == SimulatorMode.LIVE}
+    <div class="live-bar" class:disable={disablePlayer}>
+      <div class="live-left">
+        {#if hasUploadedFirmware && !$frameStore.error}
+          <button
+            type="button"
+            class={["transport-btn", "primary-play", { playing: isPlayingLive }]}
+            title={isPlayingLive ? "Stop Live Mode" : "Play Live Mode"}
+            aria-label={isPlayingLive ? "Stop Live Mode" : "Play Live Mode"}
+            disabled={disablePlayer}
+            on:click={isPlayingLive ? onStopButton : onPlayButton}
+            id="video-debug-play"
+          >
+            <Icon path={isPlayingLive ? mdiStop : mdiPlay} size={20} />
+          </button>
+          <button
+            type="button"
+            class="transport-btn"
+            title="Next Frame"
+            aria-label="Next Frame"
+            on:click={nextFrame}
+          >
+            <Icon path={mdiSkipNext} size={20} />
+          </button>
+          <span class="live-badge">Live Mode Active</span>
+        {:else if $frameStore.error}
+          <div class="live-warning">
+            <Icon path={mdiAlertOutline} size={18} />
+            <span>Fix blocks with the ⚠️ warning before starting Live Mode.</span>
+          </div>
+        {:else}
+          <button
+            type="button"
+            class="btn-start-live"
+            on:click={uploadFirmwareForLiveMode}
+          >
+            <Icon path={mdiFlash} size={17} />
+            <span>Start Live Mode</span>
+          </button>
+        {/if}
+      </div>
+
+      <button
+        type="button"
+        class="btn-exit-live"
+        title="Exit Live Mode"
+        on:click={exitLiveMode}
+      >
+        <Icon path={mdiEjectOutline} size={17} />
+        <span>Exit Live</span>
+      </button>
     </div>
   {/if}
-  <div
-    id="video-controls-container"
-    class:disable={disablePlayer}
-    class="icon-bar"
-    class:continous-on={isContinuous}
-  >
-    <div id="side-options">
-      {#if !$frameStore.error}
-        <span
-          class="live-mode"
-          use:tooltip={playerTooltips}
-          title="Live Mode"
-          on:click={goToLiveMode}
-        >
-          <Icon path={mdiFlash} size={40} />
-        </span>
-        <span
-          class="upload"
-          use:tooltip={playerTooltips}
-          on:click={uploadCode}
-          title="Upload Code"
-        >
-          <Icon path={mdiUploadCircleOutline} size={40} />
-        </span>
-      {/if}
-    </div>
-    <div id="main-player">
-      <span
-        use:tooltip
-        title="Previous Step"
-        on:click={prev}
-        class:disable={disablePlayer || playing || isContinuous}
-        id="video-debug-backward"
-      >
-        <i class="fa fa-backward"></i>
-      </span>
-      {#if playing}
-        <span
-          use:tooltip
-          title="Stop"
-          on:click={play}
-          id="video-debug-play"
-          class:disable={disablePlayer}
-        >
-          <i class="fa fa-stop"></i>
-        </span>
-      {:else}
-        <span
-          use:tooltip
-          title="Play"
-          on:click={play}
-          id="video-debug-play"
-          class:disable={disablePlayer}
-        >
-          <i class="fa fa-play"></i>
-        </span>
-      {/if}
-      <span
-        use:tooltip
-        title="Next Step"
-        on:click={next}
-        id="video-debug-forward"
-        class:disable={disablePlayer || playing || isContinuous}
-      >
-        <i class="fa fa-forward"></i>
-      </span>
-      {#if isContinuous}
-        <span
-          use:tooltip
-          title="Continuous On"
-          on:click={async () => {
-            if (playing) return;
-            isContinuous = false;
-            frames = $frameStore.frames;
-            await resetPlayer();
-          }}
-          class:disable={disablePlayer || playing}
-        >
-          <i class="fa fa-refresh repeat-on"></i>
-        </span>
-      {:else}
-        <span
-          use:tooltip
-          title="Continuous Off"
-          on:click={async () => {
-            if (playing) return;
-            isContinuous = true;
-          }}
-          class:disable={disablePlayer || playing}
-        >
-          <i class="fa fa-refresh repeat-off"></i>
-        </span>
-      {/if}
-    </div>
-  </div>
-{:else if $portStateStoreSub == PortState.CONNECTING}
-  <h2 class="text-center mt-4">
-    Loading <Icon spinning={true} size={30} path={mdiCogClockwise} />
-  </h2>
-{:else if $simulatorStore == SimulatorMode.LIVE}
-  <div style="height: 50px;" class:disable={disablePlayer}>
-    <span on:click={exitLiveMode}>
-      <span class="pull-right me-3" use:tooltip title="Exit">
-        <Icon color="#aa0000" path={mdiEjectOutline} size={40} />
-      </span>
-    </span>
-    {#if hasUploadedFirmware && !$frameStore.error}
-      {#if isPlayingLive}
-        <span
-          use:tooltip
-          title="Stop"
-          on:click={onStopButton}
-          id="video-debug-play"
-          class:disable={disablePlayer}
-        >
-          <Icon color="red" path={mdiStopCircle} size={40} />
-        </span>
-      {:else}
-        <span
-          use:tooltip
-          title="Play"
-          on:click={onPlayButton}
-          id="video-debug-play"
-          class:disable={disablePlayer}
-        >
-          <Icon color="green" path={mdiPlayCircle} size={40} />
-        </span>
-      {/if}
-      <span
-        use:tooltip
-        title="Next Frame"
-        on:click={nextFrame}
-        id="video-debug-play"
-      >
-        <Icon color="green" path={mdiFastForwardOutline} size={40} />
-      </span>
-    {:else if $frameStore.error}
-      <h4 class="mt-4 p-1">Fix blocks with the ⚠️ symbol.</h4>
-    {:else}
-      <button
-        on:click={uploadFirmwareForLiveMode}
-        class="btn btn-primary mt-1 pull-left">Start Live Mode</button
-      >
-    {/if}
-  </div>
-{/if}
+</div>
 
 <style>
-  .slider:hover {
-    opacity: 1;
-  }
-
-  #video-controls-container {
-    position: relative;
+  .player-shell {
     width: 100%;
-    height: 40px;
-    overflow: visible;
+    background: #ffffff;
+    border-top: 1px solid #e3e6f0;
+    flex-shrink: 0;
+    box-sizing: border-box;
   }
 
-  #main-player {
-    display: block;
-    text-align: center;
-    width: 180px;
-    position: absolute;
-    left: 50%;
-    bottom: 4px;
-    transform: translate(-50%, 0%);
-    height: 40px;
-    margin: auto;
-    margin-top: 5px;
-    overflow: visible;
+  .player-shell :global(button) {
+    float: none;
+    margin-left: 0;
   }
 
-  #video-controls-container span {
-    padding: 0;
+  .player-shell :global(button:active) {
+    transform: none;
   }
 
-  #video-controls-container span i.fa {
-    color: #0c0c0c;
-    opacity: 1;
-    margin-top: 8px;
+  .player-shell :global(svg) {
+    cursor: inherit;
   }
 
-  #video-controls-container.disable {
-    cursor: not-allowed;
-  }
-
-  #video-controls-container span.disable {
-    pointer-events: none;
-  }
-
-  #video-controls-container span.disable i.fa {
-    color: #0c0c0c;
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  #video-controls-container.continous-on {
-    margin-top: 25px;
-  }
-
-  .icon-bar {
-    width: 100%;
-    overflow: auto;
-  }
-
-  .icon-bar .fa {
-    color: #0c0c0c;
-    opacity: 0.5;
-    cursor: pointer;
-  }
-
-  .icon-bar span {
-    float: left;
-    width: 25px;
-    margin: 0 10px;
-    text-align: center;
-    transition: all 0.3s ease;
-    font-size: 20px;
-  }
-  .fa-play,
-  .fa-stop {
-    margin-left: 2px;
-  }
-
-  i.fa-stop {
-    color: rgb(240, 66, 66) !important;
-  }
-
-  #side-options {
-    position: absolute;
-    right: 10px;
-    top: 0px;
-    height: 45px;
-    width: 100px;
-    overflow: visible;
-  }
-  #side-options .live-mode {
-    color: #b063c5;
-  }
-
-  #side-options .upload {
-    color: #512c62;
-  }
-
-  #video-debug-play {
-    font-size: 30px;
-  }
-  span#video-debug-play i.fa.fa-play {
-    color: #b063c5 !important;
-  }
-
-  span#video-debug-play i.fa {
-    margin-top: -10px;
-  }
-
-  #slide-container {
-    margin-top: 5px;
-    margin-bottom: 4px;
-    width: 100%;
-    /* height: 23px; */
-    z-index: 100;
-    overflow: visible;
+  .scrubber-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.9rem 0.2rem;
   }
 
   .slider {
+    flex: 1;
     -webkit-appearance: none;
-    width: 100%;
-    height: 10px;
-    background: #d3d3d3;
+    appearance: none;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      #505bda 0%,
+      #505bda var(--scrub-pct, 0%),
+      #dfe3f2 var(--scrub-pct, 0%),
+      #dfe3f2 100%
+    );
     outline: none;
-    opacity: 0.7;
-    -webkit-transition: 0.2s;
-    transition: opacity 0.2s;
+    cursor: pointer;
   }
 
-  .slider:hover {
-    opacity: 1;
+  .slider:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   .slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 20px;
-    height: 20px;
-    background: #2c2c2c;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #505bda;
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 5px rgba(22, 25, 44, 0.28);
     cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+
+  .slider:not(:disabled)::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
   }
 
   .slider::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
-    background: #0c0c0c;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #505bda;
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 5px rgba(22, 25, 44, 0.28);
     cursor: pointer;
+  }
+
+  .step-readout {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #525975;
+    white-space: nowrap;
+    min-width: 44px;
+    text-align: right;
+  }
+
+  .controls-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.9rem 0.55rem;
+  }
+
+  .controls-bar.disable {
+    opacity: 0.7;
+  }
+
+  .transport-group {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+
+  .transport-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #3a405a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  }
+
+  .transport-btn:hover:not(:disabled) {
+    background: #f1f3fa;
+    color: #16192c;
+  }
+
+  .transport-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .transport-btn.primary-play {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #505bda;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(80, 91, 218, 0.28);
+  }
+
+  .transport-btn.primary-play:hover:not(:disabled) {
+    background: #3e47bd;
+    color: #ffffff;
+  }
+
+  .transport-btn.primary-play.playing {
+    background: #dc2626;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.26);
+  }
+
+  .transport-btn.primary-play.playing:hover:not(:disabled) {
+    background: #b91c1c;
+    color: #ffffff;
+  }
+
+  .transport-btn.repeat-btn.active {
+    background: #f3ecfa;
+    border-color: #dec7f2;
+    color: #8f4cb8;
+  }
+
+  .hardware-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.4rem;
+  }
+
+  .hw-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    height: 30px;
+    padding: 0 0.65rem;
+    border-radius: 8px;
+    border: 1px solid #dfe3f2;
+    background: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .hw-btn.live {
+    color: #8f4cb8;
+    border-color: #e4d3f5;
+    background: #faf6fe;
+  }
+
+  .hw-btn.live:hover {
+    background: #f3ecfa;
+    border-color: #c9a5eb;
+  }
+
+  .hw-btn.upload {
+    color: #505bda;
+    border-color: #d6dbfa;
+    background: #f5f6ff;
+  }
+
+  .hw-btn.upload:hover {
+    background: #eef0ff;
+    border-color: #b7bff6;
+  }
+
+  .live-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem 0.9rem;
+    background: #fafbff;
+    border-bottom: 1px solid #e3e6f0;
+  }
+
+  .live-bar.connecting {
+    justify-content: center;
+    color: #505bda;
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+
+  .live-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .live-badge {
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: #ecfdf5;
+    color: #15803d;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .live-warning {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #b45309;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .btn-start-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 34px;
+    padding: 0 0.9rem;
+    border-radius: 9px;
+    border: none;
+    background: #505bda;
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s ease;
+  }
+
+  .btn-start-live:hover {
+    background: #3e47bd;
+  }
+
+  .btn-exit-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 32px;
+    padding: 0 0.72rem;
+    border-radius: 9px;
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.14s ease;
+  }
+
+  .btn-exit-live:hover {
+    background: #fee2e2;
   }
 
   input:invalid {
     box-shadow: none;
   }
-  :global(div.tooltip.player-tooltips) {
-    z-index: 1000;
-  }
 
-  .repeat-on {
-    opacity: 1;
-    color: #b063c5 !important;
-  }
-  .repeat-off {
-    opacity: 0.5;
+  @media (max-width: 1180px) {
+    .hw-label {
+      display: none;
+    }
+
+    .hw-btn {
+      padding: 0 0.45rem;
+    }
   }
 </style>
