@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
+  import { goto } from '$app/navigation';
+  import { mdiClose } from '@mdi/js';
   import _ from 'lodash';
-  import { getAuth, onAuthStateChanged } from 'firebase/auth';
-  import config from 'app-config';
   import { isPathOnHomePage } from '../../helpers/is-path-on-homepage';
   import Nav from '../../components/electroblocks/Nav.svelte';
   import Blockly from '../../components/electroblocks/Blockly.svelte';
+  import Icon from '../../components/Icon.svelte';
   import { resizeStore } from '../../stores/resize.store';
   import { page } from '../../stores/page.store';
   import authStore from '../../stores/auth.store';
@@ -13,16 +14,75 @@
   import { getFile, getProject } from '../../firebase/db';
   import { loadProject } from '../../core/blockly/helpers/workspace.helper';
   import swal from 'sweetalert';
-  import { initializeAnalytics } from 'firebase/analytics';
-  import { initializeApp } from 'firebase/app';
 
 
   let showScrollOnRightSide = false;
+  let lastPrimaryPath = '/simulator';
+
+  function normalizePath(pathname: string): string {
+    return pathname.replace(/\/+$/, '') || '/';
+  }
+
+  function isPrimaryWorkspacePath(pathname: string): boolean {
+    const normalized = normalizePath(pathname);
+    return (
+      isPathOnHomePage(normalized) ||
+      normalized === '/code' ||
+      normalized === '/arduino'
+    );
+  }
+
+  function getSecondaryPanelTitle(pathname: string): string {
+    const normalized = normalizePath(pathname);
+    if (normalized === '/settings/myprofile') return 'My Profile';
+    if (normalized === '/settings/about' || normalized === '/about') return 'About';
+    if (normalized === '/settings/support') return 'Support';
+    if (normalized === '/settings/feature-request') return 'Feature Requests';
+    if (normalized === '/settings/bugs') return 'Report a Bug';
+    if (normalized === '/settings/privacy-policy') return 'Privacy Policy';
+    if (normalized.startsWith('/settings')) return 'Settings';
+    if (normalized === '/project-settings') return 'Project Settings';
+    if (normalized === '/download') return 'Download Center';
+    if (normalized === '/login') return 'Sign In';
+    if (normalized.startsWith('/block')) return 'Block Help';
+    return 'Panel';
+  }
 
   // this controls whether the arduino start block show numbers of times in to execute the loop for the virtual circuit
   // or the loop forever text.  If segment is null that means we are home the home page and that is page that shows virtual circuit
   let showLoopExecutionTimesArduinoStartBlock: boolean;
   $: showLoopExecutionTimesArduinoStartBlock = isPathOnHomePage($page.url.pathname);
+
+  let isSecondaryPanel = false;
+  let panelTitle = '';
+  let closeTargetLabel = 'Simulator';
+
+  $: {
+    const currentPath = $page.url.pathname;
+    if (isPrimaryWorkspacePath(currentPath)) {
+      lastPrimaryPath = normalizePath(currentPath);
+      isSecondaryPanel = false;
+    } else {
+      isSecondaryPanel = true;
+    }
+    panelTitle = getSecondaryPanelTitle(currentPath);
+  }
+
+  $: closeTargetLabel =
+    lastPrimaryPath === '/code'
+      ? 'Code'
+      : lastPrimaryPath === '/arduino'
+        ? 'Upload'
+        : 'Simulator';
+
+  async function closeRightPanel() {
+    const target = lastPrimaryPath || '/simulator';
+    const query =
+      $projectStore.projectId && !target.startsWith('/project/')
+        ? `?projectid=${$projectStore.projectId}`
+        : '';
+    await goto(`${target}${query}`);
+  }
   let height = '500px';
   let middleFlex = 59.5;
   let rightFlex = 39.5;
@@ -109,68 +169,61 @@
     }, 5);
   }
 
-  onMount(async () => {
-    // Initialize Firebase
-    const app = initializeApp(config.firebase);
-    initializeAnalytics(app);
+  const unsubscribes: Array<() => void> = [];
 
+  onMount(() => {
     localStorage.removeItem('no_alert');
     // Wrapped in an onMount because we don't want it executed by the server
-    page.subscribe(({ url }) => {
-      if (
-        ['open', 'settings', 'lessons', 'code'].reduce((found, value) => {
-          return found || url.pathname.indexOf(value) >= 0;
-        }, false)
-      ) {
-        showScrollOnRightSide = true;
-      } else {
-        showScrollOnRightSide = false;
-      }
-      resizeHeight();
-    });
+    unsubscribes.push(
+      page.subscribe(({ url }) => {
+        if (
+          ['open', 'settings', 'lessons', 'code', 'login'].reduce((found, value) => {
+            return found || url.pathname.indexOf(value) >= 0;
+          }, false)
+        ) {
+          showScrollOnRightSide = true;
+        } else {
+          showScrollOnRightSide = false;
+        }
+        resizeHeight();
+      })
+    );
 
-    const auth = getAuth();
+    unsubscribes.push(
+      authStore.subscribe(async (auth) => {
+        const projectId = $page.url.searchParams.get('projectid');
+        if (
+          !auth.isLoggedIn ||
+          !auth.uid ||
+          !projectId ||
+          $projectStore.projectId === projectId
+        ) {
+          return;
+        }
 
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        authStore.set({
-          isLoggedIn: false,
-          uid: null,
-          firebaseControlled: true,
-        });
-        return;
-      }
+        swal({
+          title: 'Loading your project',
+          allowEscapeKey: false,
+          allowOutsideClick: false,
+          onOpen: () => {
+            (swal as any).showLoading();
+          },
+        } as any);
 
-      authStore.set({
-        isLoggedIn: true,
-        uid: user.uid,
-        firebaseControlled: true,
-      });
+        try {
+          const project = await getProject(projectId);
+          const file = await getFile(projectId, auth.uid);
+          await loadProject(file);
+          projectStore.set({ project, projectId });
+        } finally {
+          swal.close();
+        }
+      })
+    );
+  });
 
-      if (
-        $projectStore.projectId === $page.url.searchParams.get('projectid') ||
-        !$page.url.searchParams.get('projectid') 
-      ) {
-        return;
-      }
-
-      swal({
-        title: 'Loading your project',
-        allowEscapeKey: false,
-        allowOutsideClick: false,
-        onOpen: () => {
-          (swal as any).showLoading();
-        },
-      } as any);
-
-      const project = await getProject($page.url.searchParams.get('projectid'));
-      const file = await getFile($page.url.searchParams.get('projectid'), $authStore.uid);
-      loadProject(file);
-      projectStore.set({ project, projectId: $page.url.searchParams.get('projectid') });
-      
-      swal.close();
-      return;
-    });
+  onDestroy(() => {
+    unsubscribes.forEach((unsub) => unsub());
   });
 </script>
 
@@ -188,11 +241,29 @@
   <div on:mousedown={() => startResize('right')} class="grabber"></div>
   <div
     style="flex: {rightFlex}"
-    class:scroll={showScrollOnRightSide}
     class:hide={rightFlex < 15}
     id="right_panel"
   >
-    <slot />
+    {#if isSecondaryPanel}
+      <div class="right-panel-header">
+        <h2 class="right-panel-title">{panelTitle}</h2>
+        <button
+          type="button"
+          class="right-panel-close"
+          title="Close and return to {closeTargetLabel}"
+          aria-label="Close {panelTitle} and return to {closeTargetLabel}"
+          on:click={closeRightPanel}
+        >
+          <Icon path={mdiClose} size={19} />
+        </button>
+      </div>
+    {/if}
+    <div
+      class="right-panel-body"
+      class:scroll={isSecondaryPanel || showScrollOnRightSide}
+    >
+      <slot />
+    </div>
   </div>
 </main>
 
@@ -217,10 +288,74 @@
     background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAeCAYAAADkftS9AAAAIklEQVQoU2M4c+bMfxAGAgYYmwGrIIiDjrELjpo5aiZeMwF+yNnOs5KSvgAAAABJRU5ErkJggg==);
   }
   #right_panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+  .right-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    height: 48px;
+    padding: 0 14px 0 18px;
+    background: #ffffff;
+    border-bottom: 1px solid #e3e6f0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+  }
+  .right-panel-header :global(button) {
+    float: none;
+    margin-left: 0;
+  }
+  .right-panel-header :global(button:active) {
+    transform: none;
+  }
+  .right-panel-header :global(svg) {
+    cursor: inherit;
+  }
+  .right-panel-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: #16192c;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .right-panel-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #525975;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .right-panel-close:hover {
+    background: #f1f3fa;
+    color: #16192c;
+    border-color: #dfe3f2;
+  }
+  .right-panel-close:focus-visible {
+    outline: 2px solid #505bda;
+    outline-offset: 2px;
+  }
+  .right-panel-body {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
     overflow: hidden;
   }
-  #right_panel.scroll {
-    overflow-y: scroll;
+  .right-panel-body.scroll {
+    overflow-y: auto;
   }
   .hide {
     opacity: 0.01;

@@ -1,63 +1,76 @@
 <script lang="ts">
+  import { fade } from "svelte/transition";
+  import { goto } from "$app/navigation";
+  import {
+    mdiCheck,
+    mdiCodeBraces,
+    mdiCogOutline,
+    mdiContentSaveOutline,
+    mdiDownload,
+    mdiFilePlusOutline,
+    mdiFolderOpen,
+    mdiInformationOutline,
+    mdiLoading,
+    mdiMemory,
+    mdiMonitor,
+    mdiWrenchOutline,
+  } from "@mdi/js";
+  import authStore from "../../stores/auth.store";
+  import projectStore from "../../stores/project.store";
+  import { page } from "$app/state";
+  import { isPathOnHomePage } from "../../helpers/is-path-on-homepage";
+  import { resetWorkspace } from "../../core/blockly/helpers/workspace.helper";
+  import { saveProject } from "../../firebase/db";
+  import { wait } from "../../helpers/wait";
+  import { onConfirm, onErrorMessage } from "../../help/alerts";
+  import { tooltip } from "../../helpers/tooltip.action";
+  import Icon from "../Icon.svelte";
+  import AccountMenu from "../auth/AccountMenu.svelte";
+
   const navTooltipStyle = {
     position: "bottom",
     align: "center",
     animation: "slide",
     theme: "nav-tooltip",
   };
-  import authStore from "../../stores/auth.store";
-  import projectStore from "../../stores/project.store";
-  import { isPathOnHomePage } from "../../helpers/is-path-on-homepage";
-  import { fade } from "svelte/transition";
-  import { logout } from "../../firebase/auth";
-  import { resetWorkspace } from "../../core/blockly/helpers/workspace.helper";
-  import { saveProject } from "../../firebase/db";
-  import { wait } from "../../helpers/wait";
-  import { onConfirm, onErrorMessage } from "../../help/alerts";
-  import { goto } from "$app/navigation";
-  import { page } from "../../stores/page.store";
-  import { tooltip } from "../../helpers/tooltip.action";
-  import Icon from "../Icon.svelte";
-  import { mdiCarSettings, mdiCodeBraces, mdiCodeBracesBox, mdiCogOutline, mdiDownload, mdiFile, mdiFloppy, mdiFolder, mdiFolderOpen, mdiGaugeEmpty, mdiInformation, mdiLightningBolt, mdiLogin, mdiLogout, mdiMemory, mdiMonitor, mdiWrench } from "@mdi/js";
-  
-  let canSave = true;
-  let showSaveSuccess = false;
-  let params = "";
 
-  projectStore.subscribe((p) => {
-    if (p.projectId) {
-      params = `?projectid=${p.projectId}`;
-    } else {
-      params = "";
-    }
-  });
+  let saving = $state(false);
+  let showSaveSuccess = $state(false);
 
-  async function onNewFileAuth() {
-    if (!$projectStore.project) {
-      onNewFileNoAuth();
+  let params = $derived($projectStore.projectId ? `?projectid=${$projectStore.projectId}` : "");
+  let pathname = $derived(page.url.pathname);
+  let isSimulatorActive = $derived(isPathOnHomePage(pathname));
+  let isCodeActive = $derived(pathname.includes("/code"));
+  let isUploadActive = $derived(pathname.includes("/arduino"));
+  let isProjectsActive = $derived(pathname.includes("/open"));
+  let isDownloadActive = $derived(pathname.includes("/download"));
+  let isSettingsActive = $derived(pathname.includes("/settings"));
+  let isAboutActive = $derived(pathname.includes("/about"));
+  let isProjectSettingsActive = $derived(pathname.includes("/project-settings"));
+
+  async function onNewFileClick() {
+    if ($authStore.isLoggedIn && $projectStore.project && $projectStore.projectId) {
+      const confirmNewFile = await onConfirm(
+        "We are about to save your current project and create a new one. Would you like to continue?"
+      );
+
+      if (!confirmNewFile) {
+        return;
+      }
+
+      try {
+        await saveProject($projectStore.project, $projectStore.projectId);
+        projectStore.set({ projectId: null, project: null });
+        await goto("/simulator");
+        await resetWorkspace();
+      } catch (e) {
+        onErrorMessage("Error saving your project. Please try again.", e);
+      }
       return;
     }
-
+    
     const confirmNewFile = await onConfirm(
-      "We are about to save your current project and create a new one? Would you like to continue?"
-    );
-
-    if (!confirmNewFile) {
-      return;
-    }
-    try {
-      await saveProject($projectStore.project, $projectStore.projectId);
-      projectStore.set({ projectId: null, project: null });
-      await goto("/");
-      await resetWorkspace();
-    } catch (e) {
-      onErrorMessage("Error saving your project please try agian.", e);
-    }
-  }
-
-  async function onNewFileNoAuth() {
-    const confirmNewFile = await onConfirm(
-      "You are creating a new file, which will delete your work.  Would you like to continue?"
+      "You are creating a new file, which will erase your current workspace. Would you like to continue?"
     );
     if (!confirmNewFile) {
       return;
@@ -67,284 +80,410 @@
   }
 
   async function onSaveClick() {
-    if (!$projectStore.projectId) {
+    if (!$projectStore.projectId || !$projectStore.project) {
       await goto("/project-settings");
       return;
     }
 
-    if (!canSave) return;
+    if (saving) return;
+    saving = true;
+
     try {
       await saveProject($projectStore.project, $projectStore.projectId);
       showSaveSuccess = true;
-      await wait(1500);
-      canSave = true;
+      await wait(1600);
       showSaveSuccess = false;
     } catch (e) {
-      onErrorMessage("Error saving your project please try agian.", e);
+      onErrorMessage("Error saving your project. Please try again.", e);
+    } finally {
+      saving = false;
     }
   }
-
-  async function onSignOut() {
-    try {
-      await logout();
-    } catch (e) {
-      onErrorMessage("Please try again in 5 minutes", e);
-    }
-  }
-
 </script>
 
-<nav class:small={!$authStore.isLoggedIn}>
-  <a href="/" class="logos">
-    <img class="electroblocks" src="/logo.png" alt="">
-    <img class="fossee" src="/fossee.png" alt="">
-  </a>
-  {#if $authStore.isLoggedIn}
+<nav class="workspace-nav" aria-label="Workspace navigation">
+  <div class="nav-left">
+    <a href="/" class="brand-link" title="Back to Home" use:tooltip={navTooltipStyle}>
+      <img class="brand-logo" src="/logo.png" alt="ElectroBlocks" />
+      <span class="brand-title">ElectroBlocks</span>
+    </a>
+
+    {#if $authStore.isLoggedIn && $projectStore.project?.name}
+      <span class="brand-divider" aria-hidden="true"></span>
+      <a
+        href="/project-settings"
+        class={["project-pill", { active: isProjectSettingsActive }]}
+        title="Project Settings"
+        use:tooltip={navTooltipStyle}
+      >
+        <Icon path={mdiWrenchOutline} size={14} />
+        <span>{$projectStore.project.name}</span>
+      </a>
+    {/if}
+  </div>
+
+  <div class="nav-tabs" role="navigation" aria-label="Workspace views">
     <a
-      title="Home"
+      href="/simulator{params}"
+      class={["nav-tab", { active: isSimulatorActive }]}
+      title="Simulator"
       use:tooltip={navTooltipStyle}
-      href="/{params}"
-      class:active={isPathOnHomePage($page.url.pathname)}
     >
-    <Icon path={mdiMonitor} size={50} />
+      <Icon path={mdiMonitor} size={18} />
+      <span class="tab-label">Simulator</span>
     </a>
 
     <a
       href="/code{params}"
-      title="Code"
+      class={["nav-tab", { active: isCodeActive }]}
+      title="Arduino Code"
       use:tooltip={navTooltipStyle}
-      class:active={$page.url.pathname.includes("code")}
     >
-      <Icon path={mdiCodeBraces} size={50} />
+      <Icon path={mdiCodeBraces} size={18} />
+      <span class="tab-label">Code</span>
     </a>
+
     <a
       href="/arduino{params}"
+      class={["nav-tab", { active: isUploadActive }]}
+      title="Upload to Board"
       use:tooltip={navTooltipStyle}
-      title="Upload"
-      class:active={$page.url.pathname.includes("arduino")}
     >
-          <Icon path={mdiMemory} size={50} />
+      <Icon path={mdiMemory} size={18} />
+      <span class="tab-label">Upload</span>
     </a>
 
     <a
       href="/open"
+      class={["nav-tab", { active: isProjectsActive }]}
+      title={$authStore.isLoggedIn ? "My Projects & Demos" : "Demo Projects"}
       use:tooltip={navTooltipStyle}
-      title="My Projects"
-      class:active={$page.url.pathname.includes('open')}
     >
-            <Icon path={mdiFolderOpen} size={50} />
-
+      <Icon path={mdiFolderOpen} size={18} />
+      <span class="tab-label">Projects</span>
     </a>
-    <span
-      title="New File/Blank File"
-      use:tooltip={navTooltipStyle}
-      on:click={onNewFileAuth}
-    >
-          <Icon path={mdiFile} size={50} />
-    </span>
-    <span
-      title="Save Project"
-      use:tooltip={navTooltipStyle}
-      on:click={onSaveClick} >
-          <Icon path={mdiFloppy} size={50} />
-          </span>
-    <a
-      title="Project Settings"
-      href="/project-settings"
-      use:tooltip={navTooltipStyle}
-      class:active={$page.url.pathname.includes("project-settings")}
-    >
-          <Icon path={mdiWrench} size={50} />
-    </a>
-    <a
-      title="Settings"
-      use:tooltip={navTooltipStyle}
-      href="/settings"
-      class:active={$page.url.pathname.includes('/settings')}
-    >
-      <Icon path={mdiCogOutline} size={50} />
-    </a>
-    <span use:tooltip={navTooltipStyle} on:click={onSignOut} title="Sign Out">
-          <Icon path={mdiLogout} size={50} />
-    </span>
-  {/if}
+  </div>
 
-  {#if !$authStore.isLoggedIn}
-    <a
-      href="/"
-      title="Simulator"
-      use:tooltip={navTooltipStyle}
-      class:active={isPathOnHomePage($page.url.pathname)}
-    >
-    <Icon path={mdiMonitor} size={50} />
-      <!-- <i class="fa-solid fa-desktop" /> -->
-    </a>
+  <div class="nav-right">
+    <div class="icon-actions">
+      <button
+        type="button"
+        class="icon-btn"
+        title="New File"
+        aria-label="New File"
+        use:tooltip={navTooltipStyle}
+        onclick={onNewFileClick}
+      >
+        <Icon path={mdiFilePlusOutline} size={19} />
+      </button>
 
-    <a
-      href="/code"
-      title="Code"
-      use:tooltip={navTooltipStyle}
-      class:active={$page.url.pathname.includes("code")}
-    >
-      <Icon path={mdiCodeBraces} size={50} />
+      {#if $authStore.isLoggedIn}
+        <button
+          type="button"
+          class={["icon-btn", { saved: showSaveSuccess }]}
+          title={$projectStore.projectId ? "Save Project" : "Save Project As..."}
+          aria-label="Save Project"
+          use:tooltip={navTooltipStyle}
+          disabled={saving}
+          onclick={onSaveClick}
+        >
+          <Icon
+            path={saving ? mdiLoading : showSaveSuccess ? mdiCheck : mdiContentSaveOutline}
+            size={19}
+            spinning={saving}
+          />
+        </button>
+      {/if}
 
-      <!-- <i class="fa-solid fa-code" /> -->
-    </a>
-    <a
-      href="/arduino"
-      use:tooltip={navTooltipStyle}
-      title="Upload"
-      class:active={$page.url.pathname.includes("arduino")}
-    >
-          <Icon path={mdiMemory} size={50} />
+      <a
+        href="/download"
+        class={["icon-btn", { active: isDownloadActive }]}
+        title="Download File"
+        aria-label="Download File"
+        use:tooltip={navTooltipStyle}
+      >
+        <Icon path={mdiDownload} size={19} />
+      </a>
 
-      <!-- <i class="fa-solid fa-microchip" /> -->
-    </a>
+      <a
+        href="/settings"
+        class={["icon-btn", { active: isSettingsActive }]}
+        title="Settings"
+        aria-label="Settings"
+        use:tooltip={navTooltipStyle}
+      >
+        <Icon path={mdiCogOutline} size={19} />
+      </a>
 
-    <a
-      href="/open"
-      use:tooltip={navTooltipStyle}
-      title="Projects"
-      class:active={$page.url.pathname.includes("open")}
-    >
-      <!-- <i
-        class="fa-folder-open"
-        class:fa-regular={!$page.url.pathname.includes("open")}
-        class:fa-solid={$page.url.pathname.includes("open")}
-      /> -->
-      <Icon path={mdiFolderOpen} size={50} />
+      <a
+        href="/about"
+        class={["icon-btn", { active: isAboutActive }]}
+        title="About"
+        aria-label="About"
+        use:tooltip={navTooltipStyle}
+      >
+        <Icon path={mdiInformationOutline} size={19} />
+      </a>
+    </div>
 
-    </a>
-    <span
-      use:tooltip={navTooltipStyle}
-      title="New File/Blank File"
-      on:click={onNewFileNoAuth}
-      class="active"
-    >
-          <Icon path={mdiFile} size={50} />
+    <span class="nav-divider" aria-hidden="true"></span>
 
-      <!-- <i class="fa-regular fa-file" /> -->
-    </span>
-    <a
-      href="/download"
-      use:tooltip={navTooltipStyle}
-      title="Download"
-      class:active={$page.url.pathname.includes("download")}
-    >
-              <Icon path={mdiDownload} size={50} />
-
-      <!-- <i class="fa-solid fa-download" /> -->
-    </a>
-    <a
-      href="/settings"
-      use:tooltip={navTooltipStyle}
-      title="Settings"
-      class:active={$page.url.pathname.includes("settings")}
-    >
-      <Icon path={mdiCogOutline} size={50} />
-      <!-- <i class="fa-solid fa-gears" /> -->
-    </a>
-    <a
-      href="/login"
-      use:tooltip={navTooltipStyle}
-      title="Login"
-      class:active={$page.url.pathname.includes("login")}
-    >
-      <Icon path={mdiLogin} size={50} />
-
-      <!-- <i class="fa-solid fa-sign-in" /> -->
-    </a>
-  {/if}
-  <a
-      title="About"
-      use:tooltip={navTooltipStyle}
-      href="/about"
-      class:active={$page.url.pathname.includes("about")}
-    >
-      <Icon path={mdiInformation} size={50} />
-
-      <!-- <i class="fa-solid fa-info-circle" /> -->
-    </a>
+    <AccountMenu showWorkspaceItems={true} />
+  </div>
 </nav>
+
 {#if showSaveSuccess}
-  <p transition:fade id="saved">project saved</p>
+  <div transition:fade class="save-toast" role="status" aria-live="polite">
+    <Icon path={mdiCheck} size={16} />
+    <span>Project saved</span>
+  </div>
 {/if}
 
 <style>
-  nav {
+  .workspace-nav {
     width: 100%;
-    border-bottom: 1px solid gray;
     height: 56px;
-  }
-  
-  img {
-    max-height: 49px;
-  }
-  img.electroblocks {
-    max-width: 30%;
-  }
-  img.fossee {
-    max-width: 60%;
-  }
-
-  nav .fa-solid, nav .fa-light, nav .fa-solid, nav * {
-    /* color: #505bda; */
-    color: red;
-  }
-  
-  
-
-  nav a i{    
-    opacity: 0.5;
+    padding: 0 14px;
+    background: #ffffff;
+    border-bottom: 1px solid #e3e6f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 500;
   }
 
-  nav .active i {
-    color: #505bda !important;
-    opacity: 1;
+  .workspace-nav :global(button) {
+    float: none;
+    margin-left: 0;
   }
 
-  nav .active {
-    color: #505bda !important;
-    opacity: 1;
+  .workspace-nav :global(button:active) {
+    transform: none;
   }
 
-  nav a,
-  nav span {
-    float: left;
-    width: calc((100% - 170px) / 10);
-    text-align: center;
-    padding: 2px 0;
-    transition: all 0.3s ease;
-    color: #858ddc;
-    font-size: 3rem;
+  .workspace-nav :global(svg) {
+    cursor: inherit;
+  }
+
+  .workspace-nav :global(a) {
+    text-decoration: none;
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #16192c;
+    padding: 4px 6px 4px 2px;
+    border-radius: 8px;
+    transition: opacity 0.15s ease;
+  }
+
+  .brand-link:hover {
+    opacity: 0.85;
+  }
+
+  .brand-logo {
+    height: 32px;
+    width: auto;
+    display: block;
+  }
+
+  .brand-title {
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #16192c;
+  }
+
+  .brand-divider {
+    width: 1px;
+    height: 22px;
+    background: #e3e6f0;
+  }
+
+  .project-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 165px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f4f6fc;
+    border: 1px solid #e3e6f0;
+    color: #3a405a;
+    font-size: 0.8rem;
+    font-weight: 700;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .project-pill span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .project-pill:hover,
+  .project-pill.active {
+    border-color: #505bda;
+    color: #505bda;
+    background: #eef0ff;
+  }
+
+  .nav-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: #f3f5fb;
+    border: 1px solid #e7eaf4;
+  }
+
+  .nav-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 9px;
+    color: #525975;
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .nav-tab:hover {
+    color: #16192c;
+    background: rgba(255, 255, 255, 0.7);
+  }
+
+  .nav-tab.active {
+    background: #ffffff;
+    color: #505bda;
+    box-shadow: 0 2px 6px rgba(22, 25, 44, 0.08);
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .icon-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #525975;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    line-height: 1px;
-    margin-bottom: 0;
-    margin-top: 3px;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
-  nav.small a,
-  nav.small span {
-    width: calc((100% - 170px) / 9);
+
+  .icon-btn:hover:not(:disabled) {
+    background: #f2f4fb;
+    color: #16192c;
   }
-  .logos {
-    width: 170px!important;
-    color: transparent;
+
+  .icon-btn.active {
+    background: #eef0ff;
+    color: #505bda;
+    border-color: #d6dbfa;
   }
-  #saved {
-    position: absolute;
+
+  .icon-btn.saved {
+    background: #ecfdf5;
+    color: #15803d;
+  }
+
+  .icon-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  .nav-divider {
+    width: 1px;
+    height: 24px;
+    background: #e3e6f0;
+    margin: 0 2px;
+  }
+
+  .save-toast {
+    position: fixed;
     left: 50%;
-    top: 100px;
-    background: #2c75e6;
-    text-align: center;
-    vertical-align: middle;
-    padding: 10px;
+    top: 68px;
     transform: translateX(-50%);
-    z-index: 21;
-    color: #fff;
+    z-index: 1800;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #16192c;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: 0 10px 26px rgba(22, 25, 44, 0.22);
   }
 
   :global(.tooltip.nav-tooltip) {
-    margin-top: 42px;
-    z-index: 1000;
+    margin-top: 10px;
+    z-index: 1600;
+  }
+
+  @media (max-width: 1120px) {
+    .brand-title {
+      display: none;
+    }
+  }
+
+  @media (max-width: 920px) {
+    .tab-label {
+      display: none;
+    }
+
+    .nav-tab {
+      padding: 0 9px;
+    }
+
+    .project-pill,
+    .brand-divider {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .workspace-nav {
+      padding: 0 8px;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+    }
   }
 </style>

@@ -164,12 +164,6 @@ export const lessons: LessonContainer[] = [
         title: "Led Matrix Loop",
         levelImage: "/example-projects/medium.png",
       },
-      {
-        file: "ledmatrix_blink.xml",
-        image: "/example-projects/resized/ledmatrix_blink.gif",
-        title: "Wink",
-        levelImage: "/example-projects/easy.png",
-      },
     ],
   },
 ];
