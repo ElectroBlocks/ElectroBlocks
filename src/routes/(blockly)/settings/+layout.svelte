@@ -104,4 +104,16 @@
   .settings-content {
     min-width: 0;
   }
+
+  .settings-nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .settings-nav-group label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #272d47;
+  }
 </style>
