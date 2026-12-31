@@ -1,36 +1,42 @@
 <script lang="ts">
-  import { onDestroy, onMount, tick } from "svelte";
+  import { tick } from "svelte";
   import { mdiFormatListNumbered, mdiRepeat } from "@mdi/js";
   import Icon from "../../Icon.svelte";
   import frameStore, { isContinousModeStore } from "../../../stores/frame.store";
   import currentStepStore from "../../../stores/currentStep.store";
   import currentFrameStore from "../../../stores/currentFrame.store";
-  import type { ArduinoFrame } from "../../../core/frames/arduino.frame";
 
-  let stepContainer = $state<HTMLElement | null>(null);
-  let frames = $state<ArduinoFrame[]>([]);
-  let unsubFrames: (() => void) | null = null;
-
-  onMount(() => {
-    unsubFrames = frameStore.subscribe((frameContainer) => {
-      frames = frameContainer.frames ?? [];
-    });
-  });
-
-  onDestroy(() => {
-    unsubFrames?.();
-  });
+  let stepsContent = $state<HTMLElement | null>(null);
+  let frames = $derived($frameStore.frames ?? []);
 
   $effect(() => {
     const activeIndex = $currentStepStore;
     const isContinuous = $isContinousModeStore;
-    if (isContinuous || !stepContainer || frames.length === 0) return;
+    const count = frames.length;
+    if (isContinuous || !stepsContent || count === 0) return;
 
-    // Trigger scroll when step index or frame list updates.
-    void activeIndex;
     tick().then(() => {
-      const activeStep = stepContainer?.querySelector<HTMLElement>(".step-item.current");
-      activeStep?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (!stepsContent) return;
+      const activeStep = stepsContent.querySelector<HTMLElement>(
+        `[data-step="${activeIndex}"]`
+      );
+      if (!activeStep) return;
+
+      const containerRect = stepsContent.getBoundingClientRect();
+      const itemRect = activeStep.getBoundingClientRect();
+      const itemTopInScroll =
+        itemRect.top - containerRect.top + stepsContent.scrollTop;
+      const centerOffset = Math.max(
+        0,
+        (stepsContent.clientHeight - activeStep.offsetHeight) / 2
+      );
+      const targetTop = Math.max(0, itemTopInScroll - centerOffset);
+
+      if (typeof stepsContent.scrollTo === "function") {
+        stepsContent.scrollTo({ top: targetTop, behavior: "smooth" });
+      } else {
+        stepsContent.scrollTop = targetTop;
+      }
     });
   });
 
@@ -38,11 +44,11 @@
     const frame = frames[index];
     if (!frame) return;
     currentFrameStore.set(frame);
-    currentStepStore.set(index);
+    currentStepStore.selectStep(index);
   }
 </script>
 
-<div bind:this={stepContainer} id="steps" class="steps-shell">
+<div id="steps" class="steps-shell">
   <header class="steps-header">
     <div class="steps-title">
       <Icon path={mdiFormatListNumbered} size={17} />
@@ -54,12 +60,12 @@
       {:else if frames.length === 0}
         0 steps
       {:else}
-        Step {Math.min($currentStepStore + 1, frames.length)} of {frames.length}
+        Step {Math.max(1, Math.min($currentStepStore + 1, frames.length))} of {frames.length}
       {/if}
     </span>
   </header>
 
-  <div class="steps-content">
+  <div bind:this={stepsContent} class="steps-content">
     {#if $isContinousModeStore}
       <div class="steps-empty">
         <span class="empty-icon continuous">
@@ -101,7 +107,8 @@
 <style>
   .steps-shell {
     width: 100%;
-    min-height: 100%;
+    height: 100%;
+    overflow: hidden;
     background: #ffffff;
     color: #16192c;
     display: flex;
@@ -123,9 +130,7 @@
   }
 
   .steps-header {
-    position: sticky;
-    top: 0;
-    z-index: 2;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -164,6 +169,9 @@
   }
 
   .steps-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
     padding: 0.65rem 0.8rem 1rem;
   }
 

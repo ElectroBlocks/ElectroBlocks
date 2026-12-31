@@ -1,8 +1,8 @@
 import type { Svg, Element } from '@svgdotjs/svg.js';
 import {
-  ArduinoFrame,
+  type ArduinoFrame,
   ArduinoComponentType,
-  ArduinoFrameContainer,
+  type ArduinoFrameContainer,
 } from '../frames/arduino.frame';
 import { ANALOG_PINS, getBoard } from '../microcontroller/selectBoard';
 import { hideAllAnalogWires, resetBreadBoardHoles } from './wire';
@@ -12,7 +12,7 @@ import type { MicroController } from '../microcontroller/microcontroller';
 import { getBoardSvg } from './get-board-svg';
 import { registerHighlightEvents } from './highlightevent';
 import { arduinoComponentStateToId } from '../frames/arduino-component-id';
-import { Settings } from "../../firebase/model";
+import type { Settings } from "../../firebase/model";
 
 export default (
   draw: Svg,

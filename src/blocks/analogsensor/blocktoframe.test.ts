@@ -9,7 +9,7 @@ import {
   createArduinoAndWorkSpace,
   createTestEvent,
 } from "../../tests/tests.helper";
-import { AnalogSensorPicture, AnalogSensorState } from "./state";
+import { AnalogSensorPicture, type AnalogSensorState } from "./state";
 
 describe("test analog sensor blocks", () => {
   let workspace: Workspace;

@@ -1,4 +1,4 @@
-import { AnalogSensorPicture, AnalogSensorState } from "./state";
+import { AnalogSensorPicture, type AnalogSensorState } from "./state";
 import sensorSvgString from "./art/analog_sensor.svg?raw";
 import photoSensorSvgString from "./art/photosensor.svg?raw";
 import soilSensorSvgString from "./art/soilsensor.svg?raw";

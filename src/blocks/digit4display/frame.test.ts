@@ -16,9 +16,9 @@ import { VariableTypes } from "../../core/blockly/dto/variable.type";
 import { eventToFrameFactory } from "../../core/frames/event-to-frame.factory";
 import {
   ArduinoComponentType,
-  ArduinoFrame,
+  type ArduinoFrame,
 } from "../../core/frames/arduino.frame";
-import { DigitilDisplayState } from "./state";
+import type { DigitilDisplayState } from "./state";
 import { ARDUINO_PINS } from "../../core/microcontroller/selectBoard";
 
 describe("test digital display", () => {

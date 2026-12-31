@@ -9,7 +9,7 @@ import _ from "lodash";
 import { eventToFrameFactory } from "../../core/frames/event-to-frame.factory";
 import { ARDUINO_PINS } from "../../core/microcontroller/selectBoard";
 import {
-  ArduinoFrame,
+  type ArduinoFrame,
   ArduinoComponentType,
 } from "../../core/frames/arduino.frame";
 import {

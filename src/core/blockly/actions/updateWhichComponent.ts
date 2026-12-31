@@ -1,8 +1,8 @@
 import { ArduinoComponentType } from "../../frames/arduino.frame";
 import { SUPPORTED_LANGUAGES } from "../../microcontroller/microcontroller";
-import { BlockEvent } from "../dto/event.type";
+import type { BlockEvent } from "../dto/event.type";
 import { findFieldValue } from "../helpers/block-data.helper";
-import { ActionType, UpdateComponentSetupBlock } from "./actions";
+import { ActionType, type UpdateComponentSetupBlock } from "./actions";
 
 export const updateWhichComponent =
   (

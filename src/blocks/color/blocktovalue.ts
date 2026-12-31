@@ -3,7 +3,7 @@ import { findFieldValue } from "../../core/blockly/helpers/block-data.helper";
 import { hexToRgb } from "../../core/blockly/helpers/color.helper";
 import {
   getInputValue,
-  ValueGenerator,
+  type ValueGenerator,
 } from "../../core/frames/transformer/block-to-value.factories";
 
 export const colorPicker: ValueGenerator = (

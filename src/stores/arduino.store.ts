@@ -1,5 +1,5 @@
 import {
-  ProgramConfig,
+  type ProgramConfig,
   upload,
   WebSerialPortPromise,
 } from "@duinoapp/upload-multitool";
@@ -12,7 +12,7 @@ import LedMatrixCPP from "../core/serial/arduino/LedMatrix.cpp?raw";
 import RfidParserH from "../core/serial/arduino/rfid_parser.h?raw";
 
 import { onErrorMessage } from "../help/alerts";
-import { ArduinoFrame, Library } from "../core/frames/arduino.frame";
+import type { ArduinoFrame, Library } from "../core/frames/arduino.frame";
 import { getBoard } from "../core/microcontroller/selectBoard";
 
 export enum PortState {

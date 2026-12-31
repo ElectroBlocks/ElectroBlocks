@@ -1,12 +1,12 @@
 import { findFieldValue } from "../../core/blockly/helpers/block-data.helper";
 import { ArduinoComponentType } from "../../core/frames/arduino.frame";
-import { BlockToFrameTransformer } from "../../core/frames/transformer/block-to-frame.transformer";
+import type { BlockToFrameTransformer } from "../../core/frames/transformer/block-to-frame.transformer";
 import {
   arduinoFrameByComponent,
   findComponent,
 } from "../../core/frames/transformer/frame-transformer.helpers";
 import { ARDUINO_PINS } from "../../core/microcontroller/selectBoard";
-import { JoyStickSensor, JoystickState } from "./state";
+import type { JoyStickSensor, JoystickState } from "./state";
 
 export const joystickSetup: BlockToFrameTransformer = (
   blocks,

@@ -1,4 +1,4 @@
-import { ArduinoComponentState, ArduinoComponentType } from "./arduino.frame";
+import { type ArduinoComponentState, ArduinoComponentType } from "./arduino.frame";
 
 import _ from "lodash";
 import { lcdStateId } from "../../blocks/lcd_screen/component-state-to-id";

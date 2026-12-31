@@ -31,6 +31,16 @@ export const getArduinoCode = (lang: string) => {
 };
 
 
+export const hasActiveWorkspace = (): boolean => {
+  const workspace = getWorkspace();
+  if (!workspace) return false;
+  const injectionDiv =
+    typeof workspace.getInjectionDiv === "function"
+      ? workspace.getInjectionDiv()
+      : null;
+  return injectionDiv ? injectionDiv.isConnected : true;
+};
+
 export const workspaceToXML = () => {
   let workspace = getWorkspace();
   if (!workspace) return;
@@ -63,7 +73,7 @@ export const loadProject = (xmlString: string) => {
 
 export const resetWorkspace = async () => {
   const workspace = getWorkspace();
-  const loopBlock = getBlockByType("arduino_loop");
+  if (!workspace) return;
   workspace.getAllBlocks().filter(b => b.type != 'arduino_loop').forEach(
     b => {
       try {

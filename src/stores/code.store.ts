@@ -1,5 +1,5 @@
 import { writable } from "svelte/store";
-import { Library } from "../core/frames/arduino.frame";
+import type { Library } from "../core/frames/arduino.frame";
 
 const cCode = `int simple_loop_variable = 0;
 struct DevColor {

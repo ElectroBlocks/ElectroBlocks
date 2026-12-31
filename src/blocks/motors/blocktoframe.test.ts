@@ -12,7 +12,7 @@ import { VariableTypes } from "../../core/blockly/dto/variable.type";
 import { connectToArduinoBlock } from "../../core/blockly/helpers/block.helper";
 import { eventToFrameFactory } from "../../core/frames/event-to-frame.factory";
 import {
-  ArduinoFrame,
+  type ArduinoFrame,
   ArduinoComponentType,
 } from "../../core/frames/arduino.frame";
 import type { MotorShieldState } from "./state";

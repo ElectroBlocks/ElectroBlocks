@@ -17,6 +17,7 @@
   } from "@mdi/js";
   import Icon from "../../components/Icon.svelte";
   import { lessons, type Lesson } from "../../lessons/lessons";
+  import projectStore from "../../stores/project.store";
 
   interface FeaturedProject extends Lesson {
     category: string;
@@ -71,12 +72,17 @@
   }
 
   async function openExampleProject(file: string) {
+    projectStore.set({ project: null, projectId: null });
     localStorage.removeItem("reload_once_workspace");
     await goto(`/simulator?example_project=${encodeURIComponent(file)}`);
   }
 
   onMount(() => {
     const params = new URLSearchParams(window.location.search);
+    if (params.has("example_project")) {
+      projectStore.set({ project: null, projectId: null });
+      localStorage.removeItem("reload_once_workspace");
+    }
     if (params.has("example_project") || params.has("projectid")) {
       goto(`/simulator${window.location.search}`, { replaceState: true });
     }
@@ -113,7 +119,7 @@
             <Icon path={mdiPlayCircleOutline} size={20} />
             <span>Launch Simulator</span>
           </a>
-          <a href="/open" class="btn-secondary-hero">
+          <a href="/demos" class="btn-secondary-hero">
             <Icon path={mdiFolderOpen} size={19} />
             <span>Browse Demo Projects</span>
           </a>
@@ -242,7 +248,7 @@
           <span class="section-kicker">Interactive Examples</span>
           <h2>Jump right into a working circuit</h2>
         </div>
-        <a href="/open" class="view-all-link">
+        <a href="/demos" class="view-all-link">
           <span>View all demo projects</span>
           <Icon path={mdiArrowRight} size={18} />
         </a>
@@ -373,7 +379,7 @@
             <Icon path={mdiPlayCircleOutline} size={20} />
             <span>Start Building</span>
           </a>
-          <a href="/open" class="btn-banner-secondary">Explore Demos</a>
+          <a href="/demos" class="btn-banner-secondary">Explore Demos</a>
         </div>
       </div>
     </div>

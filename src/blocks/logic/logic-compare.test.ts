@@ -10,7 +10,7 @@ import {
   createTestEvent,
 } from "../../tests/tests.helper";
 import { VariableTypes } from "../../core/blockly/dto/variable.type";
-import { Color } from "../../core/frames/arduino.frame";
+import type { Color } from "../../core/frames/arduino.frame";
 import {
   connectToArduinoBlock,
   getAllBlocks,

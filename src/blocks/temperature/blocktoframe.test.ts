@@ -11,7 +11,7 @@ import {
 } from "../../tests/tests.helper";
 import { eventToFrameFactory } from "../../core/frames/event-to-frame.factory";
 import {
-  ArduinoFrame,
+  type ArduinoFrame,
   ArduinoComponentType,
 } from "../../core/frames/arduino.frame";
 import { ARDUINO_PINS } from "../../core/microcontroller/selectBoard";

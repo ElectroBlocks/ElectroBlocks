@@ -6,7 +6,7 @@ import { VariableTypes } from "../../core/blockly/dto/variable.type";
 import { connectToArduinoBlock } from "../../core/blockly/helpers/block.helper";
 import {
   ArduinoComponentType,
-  ArduinoFrame,
+  type ArduinoFrame,
 } from "../../core/frames/arduino.frame";
 import { eventToFrameFactory } from "../../core/frames/event-to-frame.factory";
 import { ARDUINO_PINS } from "../../core/microcontroller/selectBoard";
@@ -17,7 +17,7 @@ import {
   createTestEvent,
   createValueBlock,
 } from "../../tests/tests.helper";
-import { StepperMotorState } from "./state";
+import type { StepperMotorState } from "./state";
 
 describe("Passive Buzzer Tests", () => {
   let workspace: Workspace;

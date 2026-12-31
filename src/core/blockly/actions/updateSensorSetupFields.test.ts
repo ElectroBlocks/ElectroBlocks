@@ -7,7 +7,7 @@ import _ from "lodash";
 import type { BlockEvent } from "../dto/event.type";
 import { transformBlock } from "../transformers/block.transformer";
 import { updateSensorSetupFields } from "./updateSensorSetupFields";
-import { UpdateSetupSensorBlockFields, ActionType } from "./actions";
+import { type UpdateSetupSensorBlockFields, ActionType } from "./actions";
 import { getAllVariables } from "../helpers/variable.helper";
 import { transformVariable } from "../transformers/variables.transformer";
 import {

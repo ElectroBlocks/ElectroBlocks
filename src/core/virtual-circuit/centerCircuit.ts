@@ -1,6 +1,6 @@
 import { Element, Svg } from '@svgdotjs/svg.js';
 import { arduinoComponentStateToId } from '../frames/arduino-component-id';
-import { ArduinoFrame } from '../frames/arduino.frame';
+import type { ArduinoFrame } from '../frames/arduino.frame';
 
 export const centerCircuit = (draw: Svg, frame?: ArduinoFrame) => {
   const arduino = draw.findOne('#microcontroller_main_svg') as Element;

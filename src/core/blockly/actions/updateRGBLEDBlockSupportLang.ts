@@ -1,7 +1,7 @@
 import { ArduinoComponentType } from "../../frames/arduino.frame";
 import { SUPPORTED_LANGUAGES } from "../../microcontroller/microcontroller";
-import { BlockEvent } from "../dto/event.type";
-import { ActionType, UpdateRGBLEDSetup } from "./actions";
+import type { BlockEvent } from "../dto/event.type";
+import { ActionType, type UpdateRGBLEDSetup } from "./actions";
 
 export const updateRGBLEDBlockSupportLang =
   (lang: SUPPORTED_LANGUAGES) =>

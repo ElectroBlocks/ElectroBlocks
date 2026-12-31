@@ -8,7 +8,7 @@ import { describe, it, beforeEach, afterEach, expect } from "vitest";
 import { eventToFrameFactory } from "../../core/frames/event-to-frame.factory";
 import { ARDUINO_PINS } from "../../core/microcontroller/selectBoard";
 import {
-  ArduinoFrame,
+  type ArduinoFrame,
   ArduinoComponentType,
 } from "../../core/frames/arduino.frame";
 import type { LedColorState } from "./state";

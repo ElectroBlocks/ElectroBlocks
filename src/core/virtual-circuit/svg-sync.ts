@@ -1,6 +1,6 @@
 import {
-  ArduinoComponentState,
-  ArduinoFrame,
+  type ArduinoComponentState,
+  type ArduinoFrame,
   ArduinoComponentType,
 } from "../frames/arduino.frame";
 import { arduinoComponentStateToId } from "../frames/arduino-component-id";

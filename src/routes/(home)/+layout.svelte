@@ -22,7 +22,7 @@
 
       <nav class="desktop-nav" aria-label="Primary navigation">
         <a href="/simulator" class="nav-link">Simulator</a>
-        <a href="/open" class="nav-link">Demo Projects</a>
+        <a href="/demos" class="nav-link">Demo Projects</a>
         <a href="/code" class="nav-link">Code</a>
         <a href="/about" class="nav-link">About</a>
         <a href="/simulator" class="btn-cta">
@@ -46,7 +46,7 @@
     {#if mobileMenuOpen}
       <nav class="mobile-nav" aria-label="Mobile navigation">
         <a href="/simulator" class="mobile-link" onclick={closeMobileMenu}>Simulator</a>
-        <a href="/open" class="mobile-link" onclick={closeMobileMenu}>Demo Projects</a>
+        <a href="/demos" class="mobile-link" onclick={closeMobileMenu}>Demo Projects</a>
         <a href="/code" class="mobile-link" onclick={closeMobileMenu}>Code</a>
         <a href="/about" class="mobile-link" onclick={closeMobileMenu}>About</a>
         <div class="mobile-account">
@@ -89,7 +89,7 @@
         <div class="footer-col">
           <h4>Platform</h4>
           <a href="/simulator">Virtual Simulator</a>
-          <a href="/open">Demo Projects</a>
+          <a href="/demos">Demo Projects</a>
           <a href="/code">Arduino Code View</a>
           <a href="/arduino">Upload to Board</a>
         </div>

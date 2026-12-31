@@ -1,4 +1,5 @@
 import { type Settings, type Project, defaultSetting } from "./model";
+import { normalizeTags } from "../helpers/project-tags";
 import { workspaceToXML } from "../core/blockly/helpers/workspace.helper";
 import {
   initializeFirestore,
@@ -15,6 +16,7 @@ import {
   orderBy,
   query,
   where,
+  writeBatch,
   type Firestore,
 } from "firebase/firestore";
 import {
@@ -56,6 +58,7 @@ export async function addProject(project: Project) {
   project.created = project.created ? project.created : new Date();
   project.updated = new Date();
   project.canShare = false;
+  project.tags = normalizeTags(project.tags);
   const projectRef = await addDoc(projectCollection, { ...project });
 
   await saveFile(projectRef.id, project.userId);
@@ -69,9 +72,40 @@ export async function saveProject(project: Project, projectId: string) {
 
   project.created = project.created ? project.created : new Date();
   project.updated = new Date();
+  project.tags = normalizeTags(project.tags);
   await updateDoc(projectRef, { ...project });
 
   await saveFile(projectId, project.userId);
+}
+
+export async function updateProjectTags(
+  projectId: string,
+  tags: string[]
+): Promise<string[]> {
+  const db = firestore();
+  const projectRef = doc(db, "projects", projectId);
+  const normalized = normalizeTags(tags);
+  await updateDoc(projectRef, { tags: normalized });
+  return normalized;
+}
+
+const MAX_FIRESTORE_BATCH_SIZE = 500;
+
+export async function batchUpdateProjectTags(
+  updates: Array<{ projectId: string; tags: string[] }>
+): Promise<void> {
+  if (updates.length === 0) return;
+
+  const db = firestore();
+  for (let i = 0; i < updates.length; i += MAX_FIRESTORE_BATCH_SIZE) {
+    const chunk = updates.slice(i, i + MAX_FIRESTORE_BATCH_SIZE);
+    const batch = writeBatch(db);
+    for (const update of chunk) {
+      const projectRef = doc(db, "projects", update.projectId);
+      batch.update(projectRef, { tags: normalizeTags(update.tags) });
+    }
+    await batch.commit();
+  }
 }
 
 export async function getProject(projectId: string): Promise<Project> {
@@ -98,12 +132,17 @@ export async function getProjects(uid: string): Promise<[Project, string][]> {
 }
 
 async function saveFile(projectId: string, uid: string) {
+  const xml = workspaceToXML();
+  if (!xml) {
+    throw new Error("Workspace is not available to save.");
+  }
+
   const storage = getStorage(ensureFirebaseApp());
   const fileRef = ref(storage, `${uid}/${projectId}.xml`);
 
   await uploadBytes(
     fileRef,
-    new Blob([workspaceToXML()], { type: "application/xml;charset=utf-8" })
+    new Blob([xml], { type: "application/xml;charset=utf-8" })
   );
 }
 

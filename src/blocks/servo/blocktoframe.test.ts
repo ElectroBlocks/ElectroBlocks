@@ -15,7 +15,7 @@ import { eventToFrameFactory } from "../../core/frames/event-to-frame.factory";
 import { findComponent } from "../../core/frames/transformer/frame-transformer.helpers";
 import {
   ArduinoComponentType,
-  ArduinoFrame,
+  type ArduinoFrame,
 } from "../../core/frames/arduino.frame";
 import type { ServoState } from "./state";
 

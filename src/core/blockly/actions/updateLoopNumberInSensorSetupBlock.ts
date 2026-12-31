@@ -1,5 +1,5 @@
 import type { BlockEvent } from "../dto/event.type";
-import { UpdateSetupSensorBlockLoop, ActionType } from "./actions";
+import { type UpdateSetupSensorBlockLoop, ActionType } from "./actions";
 import { BlockType } from "../dto/block.type";
 
 export const updateLoopNumberInSensorSetupBlock = (

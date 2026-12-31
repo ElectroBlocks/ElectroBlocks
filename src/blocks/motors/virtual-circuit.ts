@@ -17,12 +17,12 @@ import {
 } from "../../core/virtual-circuit/wire";
 
 import type { Element, Text } from "@svgdotjs/svg.js";
-import { MotorShieldState, MOTOR_DIRECTION } from "./state";
+import { type MotorShieldState, MOTOR_DIRECTION } from "./state";
 
 import _ from "lodash";
 import { Svg } from "@svgdotjs/svg.js";
 import { ARDUINO_PINS } from "../../core/microcontroller/selectBoard";
-import { MicroController } from "../../core/microcontroller/microcontroller";
+import type { MicroController } from "../../core/microcontroller/microcontroller";
 import { findComponentConnection } from "../../core/virtual-circuit/svg-helpers";
 let motorSpin1TimerId;
 let motorSpin2TimerId;

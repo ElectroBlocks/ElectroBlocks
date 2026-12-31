@@ -1,5 +1,5 @@
 /// <reference types="@vitejs/devtools-kit" />
-import { inspectComponents } from "./devtools/instrument";
+import { inspectComponents } from "./devtools/instrument.ts";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import adapter from "@sveltejs/adapter-static";

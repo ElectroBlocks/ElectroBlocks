@@ -15,7 +15,7 @@ import {
   createGroundOrPowerWire,
   createGroundOrPowerWireDirect,
 } from "../../core/virtual-circuit/wire";
-import { DigitalSensorType, DigitalSensorState } from "./state";
+import { DigitalSensorType, type DigitalSensorState } from "./state";
 
 export const createDigitalSensor: AfterComponentCreateHook<DigitalSensorState> = (
   state,

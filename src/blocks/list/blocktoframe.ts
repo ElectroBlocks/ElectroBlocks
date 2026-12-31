@@ -1,7 +1,7 @@
 import _ from "lodash";
 import type { BlockData } from "../../core/blockly/dto/block.type";
 import {
-  VariableData,
+  type VariableData,
   VariableTypes,
 } from "../../core/blockly/dto/variable.type";
 import { findFieldValue } from "../../core/blockly/helpers/block-data.helper";

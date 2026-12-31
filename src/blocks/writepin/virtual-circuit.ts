@@ -11,7 +11,7 @@ import type {
 import type { Element, Svg, Text } from "@svgdotjs/svg.js";
 
 import { positionComponent } from "../../core/virtual-circuit/svg-position";
-import { WritePinState, WritePinType } from "./state";
+import { type WritePinState, WritePinType } from "./state";
 import {
   createComponentWire,
   createGroundOrPowerWire,

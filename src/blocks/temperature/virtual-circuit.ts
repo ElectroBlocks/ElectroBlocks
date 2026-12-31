@@ -1,8 +1,8 @@
-import {
+import type {
   SyncComponent,
   ResetComponent,
 } from "../../core/virtual-circuit/svg-sync";
-import {
+import type {
   PositionComponent,
   CreateWire,
   AfterComponentCreateHook,
@@ -11,7 +11,7 @@ import {
 import { Element, Svg } from "@svgdotjs/svg.js";
 
 import { positionComponent } from "../../core/virtual-circuit/svg-position";
-import { TemperatureState } from "./state";
+import type { TemperatureState } from "./state";
 import {
   createComponentWire,
   createComponentWireDirect,
