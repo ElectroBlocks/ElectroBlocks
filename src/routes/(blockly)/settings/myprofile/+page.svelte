@@ -196,7 +196,7 @@
           {/if}
         </button>
 
-        <a href="/open" class="btn-link">
+        <a href="/projects" class="btn-link">
           <Icon path={mdiFolderOpen} size={17} />
           <span>My Projects</span>
         </a>

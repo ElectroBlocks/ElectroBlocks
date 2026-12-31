@@ -7,7 +7,6 @@
     "types": ["$app/types", "node"],
     "paths": { "app-config": ["./env/env.development.ts"] },
     "strict": false,
-    "verbatimModuleSyntax": false,
     "sourceMap": true
   }
 }

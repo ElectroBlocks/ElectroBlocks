@@ -387,7 +387,7 @@ export const getToolBoxString = (
     style="display: none"
   >`;
 
-  toolbox += toolboxOptions.reduce((acc, next) => {
+  toolbox += toolboxOptions.reduce((acc, next, index) => {
     if (!next.supportedLanguages.includes(lang)) {
       return acc;
     }
@@ -396,8 +396,15 @@ export const getToolBoxString = (
       return acc + getMenuItems(next.toolBoxEntries, board, lang);
     }
 
+    const prev = toolboxOptions[index - 1];
+    const separator =
+      acc.length > 0 && prev && prev.category === ToolBoxCategory.NONE
+        ? `<sep></sep>`
+        : "";
+
     return (
       acc +
+      separator +
       `<category name="${next.name}" colour="${next.color}">
         ${getMenuItems(next.toolBoxEntries, board, lang)}
       </category>`

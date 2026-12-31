@@ -1,6 +1,6 @@
-import { BlockEvent } from "../dto/event.type";
+import type { BlockEvent } from "../dto/event.type";
 import { findFieldValue } from "../helpers/block-data.helper";
-import { ActionType, UpdateLedColor } from "./actions";
+import { ActionType, type UpdateLedColor } from "./actions";
 
 export default (event: BlockEvent): UpdateLedColor[] => {
   const { blocks, blockId } = event;

@@ -11,7 +11,7 @@ import { updater } from "../../core/blockly/updater";
 import { ARDUINO_PINS } from "../../core/microcontroller/selectBoard";
 import {
   ArduinoComponentType,
-  ArduinoFrame,
+  type ArduinoFrame,
 } from "../../core/frames/arduino.frame";
 import { eventToFrameFactory } from "../../core/frames/event-to-frame.factory";
 import type { ButtonState } from "./state";

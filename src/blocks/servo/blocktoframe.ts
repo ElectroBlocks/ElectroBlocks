@@ -1,7 +1,7 @@
 import { findFieldValue } from "../../core/blockly/helpers/block-data.helper";
 import {
   ArduinoComponentType,
-  ArduinoFrame,
+  type ArduinoFrame,
 } from "../../core/frames/arduino.frame";
 import type {
   BlockToDefaultComponnet,

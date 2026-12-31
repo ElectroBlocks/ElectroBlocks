@@ -13,7 +13,7 @@ import { updater } from "../../core/blockly/updater";
 import { saveSensorSetupBlockData } from "../../core/blockly/actions/saveSensorSetupBlockData";
 import {
   ArduinoComponentType,
-  ArduinoFrame,
+  type ArduinoFrame,
 } from "../../core/frames/arduino.frame";
 import { eventToFrameFactory } from "../../core/frames/event-to-frame.factory";
 import type { JoystickState } from "./state";

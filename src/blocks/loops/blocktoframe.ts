@@ -1,5 +1,5 @@
 import {
-  BlockToFrameTransformer,
+  type BlockToFrameTransformer,
   generateInputFrame,
 } from "../../core/frames/transformer/block-to-frame.transformer";
 import { getInputValue } from "../../core/frames/transformer/block-to-value.factories";

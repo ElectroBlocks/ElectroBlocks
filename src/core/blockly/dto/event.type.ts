@@ -1,5 +1,5 @@
-import { BlockData } from "./block.type";
-import { VariableData } from "./variable.type";
+import type { BlockData } from "./block.type";
+import type { VariableData } from "./variable.type";
 import { MicroControllerType } from "../../microcontroller/microcontroller";
 
 export interface BlockEvent {

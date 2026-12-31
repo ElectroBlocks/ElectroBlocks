@@ -13,6 +13,7 @@
   import projectStore from '../../stores/project.store';
   import { getFile, getProject } from '../../firebase/db';
   import { loadProject } from '../../core/blockly/helpers/workspace.helper';
+  import { onErrorMessage } from '../../help/alerts';
   import swal from 'sweetalert';
 
 
@@ -170,6 +171,9 @@
   }
 
   const unsubscribes: Array<() => void> = [];
+  let isDestroyed = false;
+  let loadingProjectId: string | null = null;
+  let projectLoadRequestId = 0;
 
   onMount(() => {
     localStorage.removeItem('no_alert');
@@ -193,36 +197,63 @@
       authStore.subscribe(async (auth) => {
         const projectId = $page.url.searchParams.get('projectid');
         if (
+          isDestroyed ||
           !auth.isLoggedIn ||
           !auth.uid ||
           !projectId ||
-          $projectStore.projectId === projectId
+          $projectStore.projectId === projectId ||
+          loadingProjectId === projectId
         ) {
           return;
         }
 
+        const requestId = ++projectLoadRequestId;
+        loadingProjectId = projectId;
+
         swal({
           title: 'Loading your project',
-          allowEscapeKey: false,
-          allowOutsideClick: false,
-          onOpen: () => {
-            (swal as any).showLoading();
-          },
-        } as any);
+          text: 'Please wait...',
+          buttons: [false, false],
+          closeOnClickOutside: false,
+          closeOnEsc: false,
+        });
 
         try {
           const project = await getProject(projectId);
+          if (isDestroyed || requestId !== projectLoadRequestId) {
+            return;
+          }
+          if (!project) {
+            throw new Error('Project not found');
+          }
           const file = await getFile(projectId, auth.uid);
+          if (isDestroyed || requestId !== projectLoadRequestId) {
+            return;
+          }
           await loadProject(file);
           projectStore.set({ project, projectId });
-        } finally {
           swal.close();
+        } catch (e) {
+          if (!isDestroyed && requestId === projectLoadRequestId) {
+            swal.close();
+            onErrorMessage('Could not open this project. Please try again.', e);
+          }
+        } finally {
+          if (loadingProjectId === projectId && requestId === projectLoadRequestId) {
+            loadingProjectId = null;
+          }
         }
       })
     );
   });
 
   onDestroy(() => {
+    isDestroyed = true;
+    projectLoadRequestId += 1;
+    if (loadingProjectId !== null) {
+      loadingProjectId = null;
+      swal.close();
+    }
     unsubscribes.forEach((unsub) => unsub());
   });
 </script>

@@ -13,15 +13,27 @@
   } from "@mdi/js";
   import Icon from "../../../components/Icon.svelte";
   import Login from "../../../components/auth/Login.svelte";
+  import TagInput from "../../../components/projects/TagInput.svelte";
   import authStore from "../../../stores/auth.store";
   import projectStore from "../../../stores/project.store";
   import codeStore from "../../../stores/code.store";
-  import { addProject, saveProject } from "../../../firebase/db";
+  import { addProject, getProjects, saveProject } from "../../../firebase/db";
+  import {
+    MAX_TAGS_PER_PROJECT,
+    addTagToList,
+    getTagSummaries,
+    normalizeTag,
+    normalizeTags,
+  } from "../../../helpers/project-tags";
   import { workspaceToXML } from "../../../core/blockly/helpers/workspace.helper";
   import { saveDownloadFile } from "../../../core/blockly/helpers/file.helper";
 
   let projectName = $state("");
   let projectDescription = $state("");
+  let projectTags = $state<string[]>([]);
+  let tagDraft = $state("");
+  let suggestedTags = $state<string[]>([]);
+  let loadedTagsUid = $state<string | null>(null);
   let saving = $state(false);
   let saveMessage = $state<string | null>(null);
   let errorMessage = $state<string | null>(null);
@@ -38,6 +50,36 @@
         if (projectInfo.project) {
           projectName = projectInfo.project.name ?? "";
           projectDescription = projectInfo.project.description ?? "";
+          projectTags = normalizeTags(projectInfo.project.tags);
+        } else {
+          projectName = "";
+          projectDescription = "";
+          projectTags = [];
+        }
+        tagDraft = "";
+      })
+    );
+
+    unsubscribes.push(
+      authStore.subscribe(async (auth) => {
+        if (!auth.firebaseControlled) return;
+        if (!auth.isLoggedIn || !auth.uid) {
+          loadedTagsUid = null;
+          suggestedTags = [];
+          return;
+        }
+        if (loadedTagsUid === auth.uid) return;
+        const uid = auth.uid;
+        loadedTagsUid = uid;
+        try {
+          const projects = await getProjects(uid);
+          if ($authStore.uid !== uid) return;
+          suggestedTags = getTagSummaries(projects).map((item) => item.tag);
+        } catch {
+          if (loadedTagsUid === uid) {
+            loadedTagsUid = null;
+          }
+          suggestedTags = [];
         }
       })
     );
@@ -85,6 +127,23 @@
       return;
     }
 
+    let normalizedTags = normalizeTags(projectTags);
+    const pendingTag = normalizeTag(tagDraft);
+    if (pendingTag) {
+      const addResult = addTagToList(normalizedTags, pendingTag);
+      if (addResult.added) {
+        normalizedTags = addResult.tags;
+        projectTags = normalizedTags;
+        tagDraft = "";
+      } else if (addResult.reason === "duplicate") {
+        tagDraft = "";
+      } else if (addResult.reason === "limit") {
+        errorMessage = `You can add up to ${MAX_TAGS_PER_PROJECT} tags per project.`;
+        saveMessage = null;
+        return;
+      }
+    }
+
     saving = true;
     saveMessage = null;
     errorMessage = null;
@@ -98,8 +157,10 @@
           updated: null,
           created: null,
           canShare: false,
+          tags: normalizedTags,
         });
         projectStore.set({ project, projectId });
+        suggestedTags = normalizeTags([...suggestedTags, ...normalizedTags], Infinity);
         saveMessage = "Project created and saved to your account.";
         return;
       }
@@ -108,12 +169,14 @@
         ...$projectStore.project,
         name: trimmedName,
         description: projectDescription.trim(),
+        tags: normalizedTags,
       };
       await saveProject(projectToSave, $projectStore.projectId);
       projectStore.set({
         projectId: $projectStore.projectId,
         project: projectToSave,
       });
+      suggestedTags = normalizeTags([...suggestedTags, ...normalizedTags], Infinity);
       saveMessage = "Project details saved.";
     } catch {
       errorMessage = "Unable to save your project right now. Please try again in a few minutes.";
@@ -178,6 +241,21 @@
           placeholder="Add notes about your circuit wiring or how this project works..."
           disabled={saving}
         ></textarea>
+      </div>
+
+      <div class="field-group">
+        <label for="project-tags">Tags <span class="label-optional">(optional)</span></label>
+        <TagInput
+          id="project-tags"
+          tags={projectTags}
+          bind:draft={tagDraft}
+          suggestions={suggestedTags}
+          disabled={saving}
+          placeholder="e.g., Robotics, LEDs, Classwork..."
+          onChange={(nextTags) => {
+            projectTags = nextTags;
+          }}
+        />
       </div>
 
       {#if saveMessage}
@@ -320,6 +398,11 @@
     font-size: 0.85rem;
     font-weight: 700;
     color: #272d47;
+  }
+
+  .label-optional {
+    font-weight: 500;
+    color: #6b728e;
   }
 
   .field-group input,

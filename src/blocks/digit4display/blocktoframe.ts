@@ -1,11 +1,11 @@
 import { findFieldValue } from "../../core/blockly/helpers/block-data.helper";
 import { ArduinoComponentType } from "../../core/frames/arduino.frame";
-import { BlockToFrameTransformer } from "../../core/frames/transformer/block-to-frame.transformer";
+import type { BlockToFrameTransformer } from "../../core/frames/transformer/block-to-frame.transformer";
 import {
   arduinoFrameByComponent,
   findComponent,
 } from "../../core/frames/transformer/frame-transformer.helpers";
-import { DigitilDisplayState } from "./state";
+import type { DigitilDisplayState } from "./state";
 import _ from "lodash";
 import { getInputValue } from "../../core/frames/transformer/block-to-value.factories";
 

@@ -6,7 +6,7 @@ import type {
 } from "../../core/frames/transformer/block-to-frame.transformer";
 import { getInputValue } from "../../core/frames/transformer/block-to-value.factories";
 import { arduinoFrameByComponent } from "../../core/frames/transformer/frame-transformer.helpers";
-import { WritePinState, WritePinType } from "./state";
+import { type WritePinState, WritePinType } from "./state";
 
 export const writePinDefault: BlockToDefaultComponnet = (block) => {
   const pin = findFieldValue(block, "PIN");

@@ -1,4 +1,4 @@
-import { ProgramConfig, upload, WebSerialPortPromise } from "@duinoapp/upload-multitool";
+import { type ProgramConfig, upload, WebSerialPortPromise } from "@duinoapp/upload-multitool";
 import config from "app-config";
 import { MicroControllerType } from "../microcontroller/microcontroller";
 import { filter } from "lodash";

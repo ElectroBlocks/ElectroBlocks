@@ -22,7 +22,7 @@ import { disableDuplicatePinBlocks } from "./actions/disable/disableDuplicatePin
 import { updater } from "./updater";
 import { disableSensorReadBlocksWithWrongPins } from "./actions/disable/disableSensorReadBlocksWithWrongPins";
 import { disableBlocksThatNeedASetupBlock } from "./actions/disable/disableBlocksThatNeedASetupBlock";
-import { ActionType, DisableBlock, EnableBlock } from "./actions/actions";
+import { ActionType, type DisableBlock, type EnableBlock } from "./actions/actions";
 import { eventToFrameFactory } from "../frames/event-to-frame.factory";
 import { ArduinoComponentType } from "../frames/arduino.frame";
 import type { MicroControllerType } from "../microcontroller/microcontroller";

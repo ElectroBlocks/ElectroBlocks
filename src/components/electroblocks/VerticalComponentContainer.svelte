@@ -1,25 +1,24 @@
 <script>
-  import { onMount } from 'svelte';
-  import Nav from '../../components/electroblocks/Nav.svelte';
-  import Blockly from '../../components/electroblocks/Blockly.svelte';
-  import Player from '../../components/electroblocks/home/Player.svelte';
+  import { onMount, tick } from 'svelte';
   import { resizeStore } from '../../stores/resize.store';
 
-  // flex size of top window
+  const GRABBER_HEIGHT = 20;
+  const MIN_PANE_HEIGHT = 100;
+
+  // Height of top window in px
   let top = 0;
-  // flex size of bottom window
-  let bottom = 200;
+  // Target height of bottom window in px
+  let bottom = 160;
   // true if resizing windows
   let isResizing = false;
   // container element
   let mainSection;
-
-  let previousMainHeight = 0;
+  let resizeNotifyId = 0;
+  let windowResizeTimer;
 
   /**
-   * Event is on grabber on is trigger by a mouse down event
+   * Event is on grabber and is triggered by a mouse down event
    */
-
   function startResize() {
     isResizing = true;
   }
@@ -27,75 +26,106 @@
   /**
    * Event is on the body so that all mouse up events stop resizing
    */
-
   function stopResize() {
     isResizing = false;
+  }
+
+  async function notifySideWindowResize() {
+    const id = ++resizeNotifyId;
+    await tick();
+    if (id === resizeNotifyId && mainSection) {
+      resizeStore.sideWindow();
+    }
+  }
+
+  function updatePaneSizes(targetBottom = bottom) {
+    if (!mainSection) {
+      return;
+    }
+
+    const mainHeight = mainSection.clientHeight;
+    if (mainHeight <= GRABBER_HEIGHT) {
+      return;
+    }
+
+    const maxBottom = Math.max(
+      MIN_PANE_HEIGHT,
+      mainHeight - GRABBER_HEIGHT - MIN_PANE_HEIGHT
+    );
+    const clampedBottom = Math.min(
+      Math.max(targetBottom, MIN_PANE_HEIGHT),
+      maxBottom
+    );
+    const nextTop = Math.max(0, mainHeight - GRABBER_HEIGHT - clampedBottom);
+
+    if (nextTop !== top || clampedBottom !== bottom) {
+      top = nextTop;
+      bottom = clampedBottom;
+      void notifySideWindowResize();
+    }
   }
 
   const onResize = (e) => {
     resize(e.clientY);
   };
 
-  function onResizeWindow(e) {
-    setTimeout(() => {
-      // console.log(
-      //   Math.abs(previousMainHeight - mainSection.clientHeight),
-      //   'resize dif'
-      // );
-      if (Math.abs(previousMainHeight - mainSection.clientHeight) < 100) {
-        return;
-      }
-
-      previousMainHeight = mainSection.clientHeight;
-
-      top = mainSection.clientHeight - 180;
-      bottom = 160;
-      // Trigger an side windows that need to be resized
-      resizeStore.sideWindow();
+  function onResizeWindow() {
+    clearTimeout(windowResizeTimer);
+    windowResizeTimer = setTimeout(() => {
+      updatePaneSizes(bottom);
     }, 5);
   }
 
   /**
-   * This is a mouse move event on the main section of the html
-   * It will resize the 2 windows,
-   * Slight Trottling with debounce
+   * Mouse move event on the main section to resize the two panes
    */
   const resize = (clientY) => {
-    if (!isResizing) {
+    if (!isResizing || !mainSection) {
       return;
     }
 
-    // hack not the best way to go
-    const navBarHeight = document.querySelector('nav').clientHeight + 10;
-
-    const clientRelativeToWindow = clientY - navBarHeight;
-
-    // Height of the main area where we are dividing
+    const mainRect = mainSection.getBoundingClientRect();
     const mainHeight = mainSection.clientHeight;
-
-    // If the either window size is less than 200 px don't resize window
-    if (
-      clientRelativeToWindow < 100 ||
-      mainHeight - clientRelativeToWindow < 100
-    ) {
+    if (mainHeight <= GRABBER_HEIGHT) {
       return;
     }
 
-    // Derive the from bottom flex calculation
-    // Reason we are not doing reactive variable is because we want to make it obvious
-    top = clientRelativeToWindow - 10;
-    bottom = mainHeight - top - 17;
+    // Keep both panes within MIN_PANE_HEIGHT bounds while clamping smoothly
+    const maxTop = Math.max(0, mainHeight - GRABBER_HEIGHT - MIN_PANE_HEIGHT);
+    const minTop = Math.min(MIN_PANE_HEIGHT, maxTop);
+    const rawTop = Math.round(clientY - mainRect.top - GRABBER_HEIGHT / 2);
+    const nextTop = Math.min(Math.max(rawTop, minTop), maxTop);
+    const nextBottom = Math.max(
+      MIN_PANE_HEIGHT,
+      mainHeight - nextTop - GRABBER_HEIGHT
+    );
 
-    // Trigger an side windows that need to be resized
-    resizeStore.sideWindow();
+    if (nextTop !== top || nextBottom !== bottom) {
+      top = nextTop;
+      bottom = nextBottom;
+      // Trigger any side windows that need to be resized after DOM updates
+      void notifySideWindowResize();
+    }
   };
 
   onMount(() => {
-    setTimeout(() => {
-      top = mainSection.clientHeight - 180;
-      bottom = 160;
-      previousMainHeight = top;
-    }, 1);
+    let resizeObserver;
+    const syncHeight = () => updatePaneSizes(bottom);
+
+    syncHeight();
+    const rafId = requestAnimationFrame(syncHeight);
+
+    if (typeof ResizeObserver !== 'undefined' && mainSection) {
+      resizeObserver = new ResizeObserver(syncHeight);
+      resizeObserver.observe(mainSection);
+    }
+
+    return () => {
+      resizeNotifyId += 1;
+      cancelAnimationFrame(rafId);
+      clearTimeout(windowResizeTimer);
+      resizeObserver?.disconnect();
+    };
   });
 </script>
 
@@ -111,7 +141,7 @@
     <slot class="sections" name="top" />
   </section>
   <div on:mousedown={startResize} id="grabber"></div>
-  <section style="height: {bottom}px" id="bottom">
+  <section id="bottom">
     <slot name="bottom" />
   </section>
 </main>
@@ -120,15 +150,26 @@
 <style>
   main {
     height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #top {
+    flex-shrink: 0;
+    overflow: hidden;
   }
 
   #bottom {
-    overflow-y: scroll;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   /** the div used to resize the windows */
   #grabber {
     height: 20px;
+    flex-shrink: 0;
     width: 100%;
     cursor: row-resize;
     background-color: #eff0f1;

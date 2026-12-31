@@ -151,7 +151,7 @@
             <span>My Profile</span>
           </a>
           <a
-            href="/open"
+            href="/projects"
             class="dropdown-item"
             role="menuitem"
             onclick={handleNavClick}

@@ -6,7 +6,9 @@
     isContinousModeStore,
   } from "../../../stores/frame.store";
   import currentFrameStore from "../../../stores/currentFrame.store";
-  import currentStepStore from "../../../stores/currentStep.store";
+  import currentStepStore, {
+    manualStepSelectionStore,
+  } from "../../../stores/currentStep.store";
   import settingStore from "../../../stores/settings.store";
   import { onConfirm, onErrorMessage, onSuccess } from "../../../help/alerts";
   import {
@@ -64,6 +66,7 @@
   let speedDivisor = 1;
   let maxTimePerStep = 1000;
   let isContinuous = false;
+  let syncingStepFromPlayer = false;
   $: isContinousModeStore.set(isContinuous);
 
   // Live Player
@@ -85,9 +88,32 @@
       ? Math.min(100, Math.max(0, (frameNumber / (frames.length - 1)) * 100))
       : 0;
 
+  function syncStepStore(stepIndex: number) {
+    syncingStepFromPlayer = true;
+    try {
+      currentStepStore.set(stepIndex);
+    } finally {
+      syncingStepFromPlayer = false;
+    }
+  }
+
+  let initializedManualSelection = false;
+
   unsubscribes.push(
     currentStepStore.subscribe((state) => {
       frameNumber = state;
+      if (!syncingStepFromPlayer && playing) {
+        stopVirtualPlayback();
+      }
+    }),
+    manualStepSelectionStore.subscribe(() => {
+      if (!initializedManualSelection) {
+        initializedManualSelection = true;
+        return;
+      }
+      if (playing) {
+        stopVirtualPlayback();
+      }
     }),
   );
 
@@ -222,9 +248,9 @@ You'll see messages and results on this page.`);
     }),
   );
 
-  function setCurrentFrame(frameNumber) {
-    currentFrameStore.set(frames[frameNumber]);
-    currentStepStore.set(frameNumber);
+  function setCurrentFrame(nextFrameNumber: number) {
+    currentFrameStore.set(frames[nextFrameNumber]);
+    syncStepStore(nextFrameNumber);
   }
 
   const createBlocklyEvent = (blockId) => {
@@ -331,8 +357,10 @@ You'll see messages and results on this page.`);
     const myRun = ++runId;
 
     try {
-      // Optional: if starting at end, restart
-      if (isLastFrame()) frameNumber = 0;
+      // If starting at end (or invalid index), restart from the beginning
+      if (isLastFrame() || frameNumber < 0) {
+        frameNumber = 0;
+      }
 
       await playLoop(myRun);
     } catch (e) {
@@ -351,9 +379,6 @@ You'll see messages and results on this page.`);
   }
 
   async function playLoop(myRun: number) {
-    // Small initial wait to match your old behavior
-    await moveWait();
-
     while (playing && runId === myRun) {
       // Safety: if frames changed underneath us
       if (frames.length === 0) {
@@ -375,7 +400,7 @@ You'll see messages and results on this page.`);
       }
 
       currentFrameStore.set(frame);
-      currentStepStore.set(frameNumber);
+      syncStepStore(frameNumber);
 
       // Wait according to the frame
       const delay = frame?.delay ?? 0;
@@ -388,15 +413,12 @@ You'll see messages and results on this page.`);
       // If we got stopped during awaits, exit cleanly
       if (!playing || runId !== myRun) return;
 
-      // Advance
-      frameNumber += 1;
-
-      // End-of-loop handling
-      if (frameNumber >= frames.length) {
-        // We just passed the last frame. Decide what to do.
+      // End-of-loop handling before moving past the last frame
+      if (frameNumber >= frames.length - 1) {
         if (!isContinuous) {
           await wait(1000);
-          // resetPlayer() already sets playing=false and isContinuous=false per your code
+          if (!playing || runId !== myRun) return;
+          // resetPlayer() resets playing, isContinuous, frameNumber, and step stores
           await resetPlayer();
           return;
         }
@@ -417,7 +439,11 @@ You'll see messages and results on this page.`);
 
         // Optional: tiny pause between loops (keeps it readable)
         await wait(50);
+        continue;
       }
+
+      // Advance
+      frameNumber += 1;
     }
   }
 
@@ -425,9 +451,11 @@ You'll see messages and results on this page.`);
     try {
       stopVirtualPlayback(); // cancels any in-flight loop safely
       frames = get(frameStore).frames;
-      frameNumber = frames.findIndex(f => f.timeLine.function == 'loop');
+      frameNumber = 0;
       isContinuous = false;
+      isContinousModeStore.set(false);
       currentFrameStore.set(frames[frameNumber]);
+      syncStepStore(frameNumber);
       getAllBlocks().forEach((b) => b.unselect());
     } catch (e) {
       onErrorMessage("Please refresh your browser and try again.", e);
@@ -435,12 +463,12 @@ You'll see messages and results on this page.`);
   }
 
   function moveSlider() {
+    stopVirtualPlayback();
     setCurrentFrame(frameNumber);
-    playing = false;
   }
 
   function prev() {
-    playing = false;
+    stopVirtualPlayback();
     if (frameNumber <= 0) {
       return;
     }
@@ -449,7 +477,7 @@ You'll see messages and results on this page.`);
   }
 
   function next() {
-    playing = false;
+    stopVirtualPlayback();
     if (isLastFrame()) {
       return;
     }
@@ -472,14 +500,17 @@ You'll see messages and results on this page.`);
     return new Promise((resolve) => setTimeout(resolve, msTime));
   }
 
-  onDestroy(async () => {
-    if (is_browser()) {
-      await resetPlayer();
-      onStopButton();
-    }
+  onDestroy(() => {
     unsubscribes.forEach((unSubFunc) => {
       unSubFunc();
     });
+    if (is_browser()) {
+      isPlayingLive = false;
+      isInStoppedMode = true;
+      liveRunId += 1;
+      frameCount = 0;
+      void resetPlayer();
+    }
   });
 </script>
 
@@ -501,7 +532,7 @@ You'll see messages and results on this page.`);
           aria-label="Simulation step scrubber"
         />
         <span class="step-readout">
-          {frames.length === 0 ? "0 / 0" : `${Math.min(frameNumber + 1, frames.length)} / ${frames.length}`}
+          {frames.length === 0 ? "0 / 0" : `${Math.max(1, Math.min(frameNumber + 1, frames.length))} / ${frames.length}`}
         </span>
       </div>
     {/if}

@@ -18,6 +18,7 @@ export interface Project {
   created: Timestamp | Date;
   updated: Timestamp | Date;
   canShare: boolean;
+  tags?: string[];
 }
 
 export interface Toolbox {

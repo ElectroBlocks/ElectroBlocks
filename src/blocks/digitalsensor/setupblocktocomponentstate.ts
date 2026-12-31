@@ -3,12 +3,12 @@ import { findFieldValue } from "../../core/blockly/helpers/block-data.helper";
 import { findSensorState } from "../../core/blockly/helpers/sensor_block.helper";
 import {
   ArduinoComponentType,
-  Timeline,
+  type Timeline,
 } from "../../core/frames/arduino.frame";
 import { ARDUINO_PINS } from "../../core/microcontroller/selectBoard";
 import {
-  DigitalSensor,
-  DigitalSensorState,
+  type DigitalSensor,
+  type DigitalSensorState,
   DigitalSensorType,
 } from "./state";
 

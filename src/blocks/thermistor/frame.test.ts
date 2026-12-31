@@ -13,11 +13,11 @@ import {
 } from "../../tests/tests.helper";
 import { eventToFrameFactory } from "../../core/frames/event-to-frame.factory";
 import {
-  ArduinoFrame,
+  type ArduinoFrame,
   ArduinoComponentType,
 } from "../../core/frames/arduino.frame";
 import { VariableTypes } from "../../core/blockly/dto/variable.type";
-import { ThermistorState } from "./state";
+import type { ThermistorState } from "./state";
 
 describe("Thermistors Frames and Values", () => {
   let workspace: Workspace;

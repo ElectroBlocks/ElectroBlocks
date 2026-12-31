@@ -2,7 +2,7 @@ import _ from 'lodash';
 import { findFieldValue } from '../../core/blockly/helpers/block-data.helper';
 import {
   ArduinoComponentType,
-  ArduinoFrame,
+  type ArduinoFrame,
 } from '../../core/frames/arduino.frame';
 import type { BlockToFrameTransformer } from '../../core/frames/transformer/block-to-frame.transformer';
 import { getInputValue } from '../../core/frames/transformer/block-to-value.factories';

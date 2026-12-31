@@ -1,6 +1,6 @@
 import {
   ArduinoComponentType,
-  ArduinoComponentState,
+  type ArduinoComponentState,
 } from "../frames/arduino.frame";
 
 import bluetoothSvg from "../../blocks/bluetooth/bluetooth.svg?raw";
@@ -29,7 +29,7 @@ import { getAnalogSensorSvg } from "../../blocks/analogsensor/svg-string";
 import stepperMotorSvg from "../../blocks/steppermotor/steppermotor.svg?raw";
 import digitalDisplaySvg from "../../blocks/digit4display/digitdisplay.svg?raw";
 import joyStickSvg from "../../blocks/joystick/joystick.svg?raw";
-import { FastLEDState } from "../../blocks/fastled/state";
+import type { FastLEDState } from "../../blocks/fastled/state";
 import rgbLEDSVG from "../../blocks/rgbled/rgbled.svg?raw";
 
 export interface GetSvgString {

@@ -3,7 +3,7 @@ import _ from "lodash";
 import resistorSvg from "../virtual-circuit/commonsvgs/resistors/resistor-small.svg?raw";
 import horizontalResistorSvg from "../virtual-circuit/commonsvgs/resistors/resistor-small-horizontal.svg?raw";
 
-import {
+import type {
   Breadboard,
   BreadBoardArea,
   MicroController,

@@ -3,10 +3,10 @@ import type { Workspace } from "blockly";
 import _ from "lodash";
 import { eventToFrameFactory } from "../../core/frames/event-to-frame.factory";
 import {
-  ArduinoFrame,
+  type ArduinoFrame,
   ArduinoComponentType,
 } from "../../core/frames/arduino.frame";
-import { TimeState } from "./state";
+import type { TimeState } from "./state";
 import {
   createArduinoAndWorkSpace,
   createTestEvent,

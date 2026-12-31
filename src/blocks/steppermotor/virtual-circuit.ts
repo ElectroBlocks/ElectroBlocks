@@ -1,11 +1,11 @@
 import { Element } from "@svgdotjs/svg.js";
-import {
+import type {
   AfterComponentCreateHook,
   CreateWire,
   PositionComponent,
 } from "../../core/virtual-circuit/svg-create";
 import { positionComponent } from "../../core/virtual-circuit/svg-position";
-import {
+import type {
   ResetComponent,
   SyncComponent,
 } from "../../core/virtual-circuit/svg-sync";
@@ -15,7 +15,7 @@ import {
   createGroundOrPowerWire,
   createGroundOrPowerWireDirect,
 } from "../../core/virtual-circuit/wire";
-import { StepperMotorState } from "./state";
+import type { StepperMotorState } from "./state";
 
 export const positionStepperMotor: PositionComponent<StepperMotorState> = (
   state,

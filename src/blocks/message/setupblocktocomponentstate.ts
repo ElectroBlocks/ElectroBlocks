@@ -2,7 +2,7 @@ import type { BlockData } from "../../core/blockly/dto/block.type";
 import { findSensorState } from "../../core/blockly/helpers/sensor_block.helper";
 import {
   ArduinoComponentType,
-  Timeline,
+  type Timeline,
 } from "../../core/frames/arduino.frame";
 import type {
   ArduinoReceiveMessageState,

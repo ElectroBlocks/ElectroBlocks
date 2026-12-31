@@ -15,6 +15,8 @@ describe("isPathOnHomePage (simulator workspace route check)", () => {
     expect(isPathOnHomePage("/")).toBe(false);
     expect(isPathOnHomePage("/code")).toBe(false);
     expect(isPathOnHomePage("/open")).toBe(false);
+    expect(isPathOnHomePage("/projects")).toBe(false);
+    expect(isPathOnHomePage("/demos")).toBe(false);
     expect(isPathOnHomePage("/arduino")).toBe(false);
     expect(isPathOnHomePage("")).toBe(false);
   });

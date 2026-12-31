@@ -1,6 +1,6 @@
 import { findFieldValue } from "../../core/blockly/helpers/block-data.helper";
 import {
-  BlockToFrameTransformer,
+  type BlockToFrameTransformer,
   generateInputFrame,
 } from "../../core/frames/transformer/block-to-frame.transformer";
 import { arduinoFrameByExplanation } from "../../core/frames/transformer/frame-transformer.helpers";

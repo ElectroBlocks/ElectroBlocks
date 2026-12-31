@@ -16,7 +16,7 @@ import { updater } from "../../core/blockly/updater";
 import { findComponent } from "../../core/frames/transformer/frame-transformer.helpers";
 import {
   ArduinoComponentType,
-  ArduinoFrame,
+  type ArduinoFrame,
 } from "../../core/frames/arduino.frame";
 import type { IRRemoteState } from "./state";
 describe("button state factories", () => {

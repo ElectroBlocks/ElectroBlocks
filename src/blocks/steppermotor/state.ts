@@ -1,4 +1,4 @@
-import { ArduinoComponentState } from "../../core/frames/arduino.frame";
+import type { ArduinoComponentState } from "../../core/frames/arduino.frame";
 import { ARDUINO_PINS } from "../../core/microcontroller/selectBoard";
 
 export interface StepperMotorState extends ArduinoComponentState {

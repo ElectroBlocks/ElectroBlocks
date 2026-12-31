@@ -1,7 +1,7 @@
 import { createComponentEl } from "./svg-helpers";
 import type { Element, Svg } from "@svgdotjs/svg.js";
 import {
-  ArduinoComponentState,
+  type ArduinoComponentState,
   ArduinoComponentType,
 } from "../frames/arduino.frame";
 import { addDraggableEvent } from "./component-events.helpers";

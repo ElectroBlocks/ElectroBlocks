@@ -10,7 +10,7 @@ import {
   createArduinoAndWorkSpace,
   createTestEvent,
 } from "../../tests/tests.helper";
-import { DigitalSensorType, DigitalSensorState } from "./state";
+import { DigitalSensorType, type DigitalSensorState } from "./state";
 
 describe("test digital sensor blocks", () => {
   let workspace: Workspace;

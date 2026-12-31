@@ -1,4 +1,4 @@
-import { ArduinoComponentState } from "../../core/frames/arduino.frame";
+import type { ArduinoComponentState } from "../../core/frames/arduino.frame";
 
 export interface PassiveBuzzerState extends ArduinoComponentState {
   tone: number;

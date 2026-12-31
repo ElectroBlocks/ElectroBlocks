@@ -1,12 +1,12 @@
 import { findFieldValue } from "../../core/blockly/helpers/block-data.helper";
 import { ArduinoComponentType } from "../../core/frames/arduino.frame";
-import {
+import type {
   BlockToDefaultComponnet,
   BlockToFrameTransformer,
 } from "../../core/frames/transformer/block-to-frame.transformer";
 import { getInputValue } from "../../core/frames/transformer/block-to-value.factories";
 import { arduinoFrameByComponent } from "../../core/frames/transformer/frame-transformer.helpers";
-import { Notes, PassiveBuzzerState } from "./state";
+import { Notes, type PassiveBuzzerState } from "./state";
 
 export const defaultPassiveBuzzer: BlockToDefaultComponnet = (block) => {
   const pin = findFieldValue(block, "PIN");

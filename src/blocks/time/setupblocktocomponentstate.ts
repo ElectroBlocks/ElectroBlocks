@@ -3,7 +3,7 @@ import { findFieldValue } from "../../core/blockly/helpers/block-data.helper";
 import type { TimeState } from "./state";
 import {
   ArduinoComponentType,
-  Timeline,
+  type Timeline,
 } from "../../core/frames/arduino.frame";
 
 export const timeSetupBlockToComponentState = (

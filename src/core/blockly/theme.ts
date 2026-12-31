@@ -3,6 +3,15 @@ import { Theme } from 'blockly';
 
 export const theme = Theme.defineTheme("default", {
   name: "default",
+  componentStyles: {
+    toolboxBackgroundColour: "#ffffff",
+    toolboxForegroundColour: "#3a405a",
+    flyoutBackgroundColour: "#f7f8fc",
+    flyoutForegroundColour: "#3a405a",
+    flyoutOpacity: 0.97,
+    scrollbarColour: "#cbd2e6",
+    scrollbarOpacity: 0.75,
+  },
   blockStyles: {
     logic_blocks: {
       colourPrimary: COLOR_THEME.CONTROL,

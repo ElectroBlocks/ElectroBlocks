@@ -13,13 +13,18 @@
     mdiLoading,
     mdiMemory,
     mdiMonitor,
+    mdiViewGridOutline,
     mdiWrenchOutline,
   } from "@mdi/js";
   import authStore from "../../stores/auth.store";
   import projectStore from "../../stores/project.store";
   import { page } from "$app/state";
   import { isPathOnHomePage } from "../../helpers/is-path-on-homepage";
-  import { resetWorkspace } from "../../core/blockly/helpers/workspace.helper";
+  import {
+    hasActiveWorkspace,
+    resetWorkspace,
+    workspaceToXML,
+  } from "../../core/blockly/helpers/workspace.helper";
   import { saveProject } from "../../firebase/db";
   import { wait } from "../../helpers/wait";
   import { onConfirm, onErrorMessage } from "../../help/alerts";
@@ -42,13 +47,16 @@
   let isSimulatorActive = $derived(isPathOnHomePage(pathname));
   let isCodeActive = $derived(pathname.includes("/code"));
   let isUploadActive = $derived(pathname.includes("/arduino"));
-  let isProjectsActive = $derived(pathname.includes("/open"));
+  let isProjectsActive = $derived(pathname.startsWith("/projects"));
+  let isDemosActive = $derived(pathname.startsWith("/demos") || pathname.startsWith("/open"));
   let isDownloadActive = $derived(pathname.includes("/download"));
   let isSettingsActive = $derived(pathname.includes("/settings"));
   let isAboutActive = $derived(pathname.includes("/about"));
   let isProjectSettingsActive = $derived(pathname.includes("/project-settings"));
 
   async function onNewFileClick() {
+    const workspaceMounted = hasActiveWorkspace();
+
     if ($authStore.isLoggedIn && $projectStore.project && $projectStore.projectId) {
       const confirmNewFile = await onConfirm(
         "We are about to save your current project and create a new one. Would you like to continue?"
@@ -59,16 +67,21 @@
       }
 
       try {
-        await saveProject($projectStore.project, $projectStore.projectId);
+        if (workspaceToXML()) {
+          await saveProject($projectStore.project, $projectStore.projectId);
+        }
         projectStore.set({ projectId: null, project: null });
+        localStorage.removeItem("reload_once_workspace");
         await goto("/simulator");
-        await resetWorkspace();
+        if (workspaceMounted) {
+          await resetWorkspace();
+        }
       } catch (e) {
         onErrorMessage("Error saving your project. Please try again.", e);
       }
       return;
     }
-    
+
     const confirmNewFile = await onConfirm(
       "You are creating a new file, which will erase your current workspace. Would you like to continue?"
     );
@@ -76,12 +89,22 @@
       return;
     }
 
-   await resetWorkspace();
+    if (workspaceMounted) {
+      await resetWorkspace();
+    } else {
+      localStorage.removeItem("reload_once_workspace");
+      await goto("/simulator");
+    }
   }
 
   async function onSaveClick() {
     if (!$projectStore.projectId || !$projectStore.project) {
       await goto("/project-settings");
+      return;
+    }
+
+    if (!hasActiveWorkspace() && !workspaceToXML()) {
+      await goto(`/simulator?projectid=${encodeURIComponent($projectStore.projectId)}`);
       return;
     }
 
@@ -154,13 +177,23 @@
     </a>
 
     <a
-      href="/open"
+      href="/projects"
       class={["nav-tab", { active: isProjectsActive }]}
-      title={$authStore.isLoggedIn ? "My Projects & Demos" : "Demo Projects"}
+      title="My Projects"
       use:tooltip={navTooltipStyle}
     >
       <Icon path={mdiFolderOpen} size={18} />
       <span class="tab-label">Projects</span>
+    </a>
+
+    <a
+      href="/demos"
+      class={["nav-tab", { active: isDemosActive }]}
+      title="Demo Projects"
+      use:tooltip={navTooltipStyle}
+    >
+      <Icon path={mdiViewGridOutline} size={18} />
+      <span class="tab-label">Demos</span>
     </a>
   </div>
 
@@ -454,13 +487,13 @@
     z-index: 1600;
   }
 
-  @media (max-width: 1120px) {
+  @media (max-width: 1180px) {
     .brand-title {
       display: none;
     }
   }
 
-  @media (max-width: 920px) {
+  @media (max-width: 980px) {
     .tab-label {
       display: none;
     }

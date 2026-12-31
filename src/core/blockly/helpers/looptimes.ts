@@ -1,4 +1,4 @@
-import { MenuOption } from "blockly";
+import type { MenuOption } from "blockly";
 import { getTimesThroughLoop } from "./arduino_loop_block.helper";
 import _ from "lodash";
 

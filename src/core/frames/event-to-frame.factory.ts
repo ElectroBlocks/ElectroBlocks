@@ -1,13 +1,13 @@
 import type { BlockEvent } from "../blockly/dto/event.type";
 import {
-  ArduinoFrame,
-  Timeline,
-  ArduinoComponentState,
+  type ArduinoFrame,
+  type Timeline,
+  type ArduinoComponentState,
   SENSOR_COMPONENTS,
-  ArduinoFrameContainer,
+  type ArduinoFrameContainer,
   ArduinoComponentType,
 } from "./arduino.frame";
-import { BlockType, BlockData } from "../blockly/dto/block.type";
+import { BlockType, type BlockData } from "../blockly/dto/block.type";
 import {
   defaultComponentsWithNoSetupBlocks,
   generateFrame,
@@ -26,7 +26,7 @@ import {
 } from "../blockly/transformers/sensor-data.transformer";
 import { generateInputFrame } from "./transformer/block-to-frame.transformer";
 import { senseDataArduino } from "../../stores/arduino.store";
-import { TimeState } from "../../blocks/time/state";
+import type { TimeState } from "../../blocks/time/state";
 import { getAllBlocks, getBlockByType } from "../blockly/helpers/block.helper";
 import { transformBlock } from "../blockly/transformers/block.transformer";
 import { getAllVariables } from "../blockly/helpers/variable.helper";

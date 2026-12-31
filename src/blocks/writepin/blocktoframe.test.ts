@@ -11,7 +11,7 @@ import {
   createTestEvent,
   createValueBlock,
 } from "../../tests/tests.helper";
-import { WritePinState, WritePinType } from "./state";
+import { type WritePinState, WritePinType } from "./state";
 
 describe("test leds", () => {
   let workspace: Workspace;
